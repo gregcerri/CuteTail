@@ -1,0 +1,38 @@
+﻿LogFlow Studio - visualizzatore di log
+====================================
+
+INSTALLAZIONE
+Copia questa cartella dove vuoi (per esempio C:\Tools\LogFlowStudio) e avvia LogFlowStudio.exe.
+Non serve installare nulla: .NET e' gia' incluso nell'exe.
+Requisiti: Windows 10 o 11 a 64 bit.
+
+PRIMO AVVIO
+- Windows potrebbe mostrare "Windows ha protetto il PC" (l'exe non e' firmato):
+  clic su "Ulteriori informazioni" e poi "Esegui comunque".
+- Se l'antivirus lo blocca, aggiungi un'esclusione per questa cartella.
+- Al primo avvio scegli la cartella che contiene i log dei PC, una sottocartella per PC
+  (es. D:\Logs\PC-10.0.0.5), in Impostazioni (icona ingranaggio) -> Devices folder.
+
+COLLEGAMENTO
+Tasto destro su LogFlowStudio.exe -> "Mostra altre opzioni" -> "Invia a" -> "Desktop (crea collegamento)",
+oppure, con l'app aperta, tasto destro sull'icona nella barra delle applicazioni -> "Aggiungi alla barra delle applicazioni".
+
+TERMINALE SSH
+Il pulsante SSH apre un terminale sul PC del log, integrato in fondo alla finestra
+(per le cartelle il cui nome finisce con un indirizzo IP, es. PC-10.0.0.5)
+(Ctrl+Shift+T per mostrarlo o nasconderlo). Utente, porta e password si impostano in
+Impostazioni -> SSH. La password e' salvata cifrata per l'utente Windows: su un altro PC va reinserita.
+
+IMPOSTAZIONI
+Ogni utente ha le sue impostazioni (tab aperti, filtri, avvisi, tema) in:
+  %AppData%\LogFlowStudio\settings.json
+Per portarle su un altro PC copia quel file nella stessa posizione.
+
+AGGIORNARE
+Chiudi LogFlow Studio e sostituisci LogFlowStudio.exe con la versione nuova. Le impostazioni restano.
+
+DISINSTALLARE
+Cancella la cartella. Se vuoi, cancella anche %AppData%\LogFlowStudio.
+
+Scorciatoie principali: Ctrl+F cerca, Ctrl+G vai a orario, Ctrl+L pulisci schermo,
+F5 ricarica, F11 modalita' focus, Ctrl+Shift+G gruppi di messaggi.
