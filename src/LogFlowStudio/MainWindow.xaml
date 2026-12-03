@@ -489,5 +489,31 @@
         </Border>
 
         <ui:SnackbarPresenter x:Name="SnackbarPresenter" Grid.Row="0" Grid.RowSpan="4" VerticalAlignment="Bottom" Margin="0,0,0,40" />
+
+        <!-- A newer version is out: shown by ShowUpdate -->
+        <Border x:Name="UpdatePanel" Grid.Row="0" Grid.RowSpan="4" Width="380" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="0,0,28,44" Padding="16,14" CornerRadius="8" BorderThickness="1" Visibility="Collapsed"
+                Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" />
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Image Source="pack://application:,,,/Assets/app.png" Width="40" Height="40" VerticalAlignment="Top" Margin="0,0,14,0" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock x:Name="UpdateTitle" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock x:Name="UpdateText" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    <ProgressBar x:Name="UpdateProgress" Height="4" Margin="0,10,0,0" Minimum="0" Maximum="1" Visibility="Collapsed" />
+                    <StackPanel x:Name="UpdateButtons" Orientation="Horizontal" Margin="0,12,0,0">
+                        <ui:Button x:Name="UpdateNowButton" Content="Update now" Appearance="Primary" Click="OnUpdateNow" Margin="0,0,8,0" />
+                        <ui:Button Content="What's new" Click="OnUpdateNotes" Margin="0,0,8,0" />
+                        <ui:Button x:Name="UpdateLaterButton" Content="Later" Appearance="Transparent" Click="OnUpdateLater" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </ui:FluentWindow>

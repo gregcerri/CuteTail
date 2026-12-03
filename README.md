@@ -7,6 +7,8 @@ for example `D:\Logs\PC-10.0.0.5\app.log`.
 The app never writes to the log files. It opens them read-only and shares them with the logger,
 so the logger can keep writing and rotating them while you read.
 
+![LogFlow Studio: devices panel, level chips and a live log](docs/screenshot.png)
+
 ## Run
 
 - **For other PCs:** copy `dist\LogFlowStudio` (or `dist\LogFlowStudio-win-x64.zip`) and run `LogFlowStudio.exe`. It is self-contained: .NET is inside the exe, so nothing needs to be installed. Run `build-dist.cmd` to rebuild it (tests, publish, zip).
@@ -62,6 +64,9 @@ so the logger can keep writing and rotating them while you read.
   - **Ctrl+Shift+F** hides only the filters; while one is active, a slim line says so.
   - **Row spacing** (Settings) can be set to Compact, Normal or Comfortable.
 - Dark / light / system theme, always on top, Ctrl + mouse wheel zoom. Tabs and filters are restored at startup.
+- **Updates**: once a day the app asks GitHub whether a newer version is out (only the app's name and version are sent).
+  - When there is one, a notice offers **Update now**: it downloads the new exe, puts it in place of the old one and restarts. Tabs and settings are kept.
+  - Settings → About has **Check now** and a switch to turn the daily check off.
 
 ## Keyboard
 

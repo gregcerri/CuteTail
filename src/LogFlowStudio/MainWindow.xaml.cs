@@ -28,8 +28,13 @@ public partial class MainWindow : FluentWindow
         vm.Toast += (_, message) => ShowToast(message);
         vm.GoToTimeRequested += AskGoToTime;
         vm.TimelineRequested += AskTimeline;
-        Loaded += (_, _) => vm.Browser.Start();
+        Loaded += (_, _) =>
+        {
+            vm.Browser.Start();
+            _ = CheckForUpdatesInBackground();
+        };
         Closing += OnClosing;
+        Closed += OnClosedRestart;
         Drop += OnDrop;
         DragOver += OnDragOver;
     }

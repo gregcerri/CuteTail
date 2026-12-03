@@ -19,6 +19,12 @@ public partial class App : Application
             return;
         }
         DispatcherUnhandledException += OnUnhandledException;
+        // After an update the previous instance may still be closing: give it a moment before removing its exe.
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(10));
+            UpdateService.CleanUp();
+        });
 
         var settings = SettingsStore.Load();
         ThemeService.Initialize();

@@ -29,10 +29,15 @@ Ogni utente ha le sue impostazioni (tab aperti, filtri, avvisi, tema) in:
 Per portarle su un altro PC copia quel file nella stessa posizione.
 
 AGGIORNARE
-Chiudi LogFlow Studio e sostituisci LogFlowStudio.exe con la versione nuova. Le impostazioni restano.
+L'app avvisa quando esce una versione nuova: clic su "Update now" e si aggiorna e riavvia da sola.
+(Impostazioni -> About -> Check now controlla subito.) Oppure chiudi LogFlow Studio e sostituisci
+a mano LogFlowStudio.exe con la versione nuova. Le impostazioni restano in entrambi i casi.
+Nuove versioni: https://github.com/gregcerri/LogFlowStudio/releases
 
 DISINSTALLARE
 Cancella la cartella. Se vuoi, cancella anche %AppData%\LogFlowStudio.
 
 Scorciatoie principali: Ctrl+F cerca, Ctrl+G vai a orario, Ctrl+L pulisci schermo,
 F5 ricarica, F11 modalita' focus, Ctrl+Shift+G gruppi di messaggi.
+
+Licenza: MIT (vedi LICENSE.txt). Pagina del progetto: https://github.com/gregcerri/LogFlowStudio

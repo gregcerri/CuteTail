@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Navigation;
 using Microsoft.Win32;
 using LogFlowStudio.Core;
 using Wpf.Ui.Controls;
@@ -31,6 +32,36 @@ public partial class SettingsWindow : FluentWindow
         SshPortBox.Value = settings.SshPort;
         _sshPassword = settings.SshPasswordProtected;
         UpdatePasswordStatus();
+        VersionRun.Text = Services.UpdateService.CurrentText;
+        UpdatesSwitch.IsChecked = settings.CheckForUpdates;
+    }
+
+    /// <summary>Opens a link of the About section in the default browser.</summary>
+    private void OnLink(object sender, RequestNavigateEventArgs e)
+    {
+        MainWindow.OpenUrl(e.Uri.AbsoluteUri);
+        e.Handled = true;
+    }
+
+    private async void OnCheckNow(object sender, RoutedEventArgs e)
+    {
+        CheckNowButton.IsEnabled = false;
+        UpdateStatus.Text = "Checking…";
+        var latest = await Services.UpdateService.GetLatestAsync();
+        CheckNowButton.IsEnabled = true;
+        if (latest == null)
+        {
+            UpdateStatus.Text = "GitHub could not be reached. Try again later.";
+        }
+        else if (latest.IsNewerThan(Services.UpdateService.Current))
+        {
+            UpdateStatus.Text = $"Version {latest.VersionText} is available: see the notice in the main window.";
+            (Owner as MainWindow)?.ShowUpdate(latest);
+        }
+        else
+        {
+            UpdateStatus.Text = "You have the latest version.";
+        }
     }
 
     /// <summary>The saved (encrypted) SSH password; only replaced when a new one is typed.</summary>
@@ -71,6 +102,7 @@ public partial class SettingsWindow : FluentWindow
         _settings.MaxLines = (int)Math.Clamp(MaxLinesBox.Value ?? 2_000_000, 10_000, 20_000_000);
         _settings.PollIntervalMs = (int)Math.Clamp(PollBox.Value ?? 250, 50, 5000);
         _settings.RestoreSession = RestoreSwitch.IsChecked == true;
+        _settings.CheckForUpdates = UpdatesSwitch.IsChecked == true;
         _settings.SshEnabled = SshSwitch.IsChecked == true;
         _settings.SshUser = SshUserBox.Text.Trim();
         _settings.SshPort = (int)Math.Clamp(SshPortBox.Value ?? 22, 1, 65535);

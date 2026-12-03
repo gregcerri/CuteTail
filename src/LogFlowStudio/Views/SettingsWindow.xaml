@@ -14,6 +14,15 @@
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="0,2,0,0" />
         </Style>
+        <Style TargetType="Hyperlink">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="TextDecorations" Value="{x:Null}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="TextDecorations" Value="Underline" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style TargetType="ui:CardControl" BasedOn="{StaticResource {x:Type ui:CardControl}}">
             <Setter Property="Margin" Value="0,0,0,6" />
         </Style>
@@ -173,6 +182,55 @@
                         <ui:Button x:Name="SshRemoveButton" Content="Remove" Margin="8,0,0,0" Click="OnRemoveSshPassword" />
                     </StackPanel>
                 </ui:CardControl>
+
+                <TextBlock Text="ABOUT" Style="{StaticResource SectionTitle}" Margin="2,18,0,8" />
+                <Border Style="{StaticResource Card}" Padding="16,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Image Source="pack://application:,,,/Assets/app.png" Width="56" Height="56" VerticalAlignment="Top" Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock FontSize="16" FontWeight="SemiBold">
+                                <Run Text="LogFlow Studio" />
+                                <Run x:Name="VersionRun" FontWeight="Normal" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </TextBlock>
+                            <TextBlock Text="Free and open source, under the MIT license." Style="{StaticResource SettingHint}" />
+                            <TextBlock Margin="0,6,0,0">
+                                <Hyperlink NavigateUri="https://github.com/gregcerri/LogFlowStudio" RequestNavigate="OnLink">Project page</Hyperlink>
+                                <Run Text="  ·  " Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                <Hyperlink NavigateUri="https://github.com/gregcerri/LogFlowStudio/releases" RequestNavigate="OnLink">Releases</Hyperlink>
+                                <Run Text="  ·  " Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                <Hyperlink NavigateUri="https://github.com/gregcerri/LogFlowStudio/blob/main/LICENSE" RequestNavigate="OnLink">License</Hyperlink>
+                            </TextBlock>
+
+                            <ui:ToggleSwitch x:Name="UpdatesSwitch" Content="Check for updates once a day" Margin="0,14,0,0" />
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <ui:Button x:Name="CheckNowButton" Content="Check now" Icon="{ui:SymbolIcon ArrowSync24}" Click="OnCheckNow" />
+                                <TextBlock x:Name="UpdateStatus" Style="{StaticResource SettingHint}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            </StackPanel>
+
+                            <TextBlock Text="Thanks to" FontWeight="Medium" Margin="0,14,0,2" />
+                            <TextBlock Style="{StaticResource SettingHint}">
+                                <Hyperlink NavigateUri="https://github.com/snakefoot/snaketail-net" RequestNavigate="OnLink">SnakeTail</Hyperlink>
+                                <Run Text="by snakefoot, the log viewer that inspired this one." />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource SettingHint}">
+                                <Run Text="Written with" />
+                                <Hyperlink NavigateUri="https://claude.com/claude-code" RequestNavigate="OnLink">Claude Code</Hyperlink><Run Text=", Anthropic's AI coding assistant." />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource SettingHint}">
+                                <Run Text="Built on" />
+                                <Hyperlink NavigateUri="https://github.com/lepoco/wpfui" RequestNavigate="OnLink">WPF-UI</Hyperlink><Run Text="," />
+                                <Hyperlink NavigateUri="https://github.com/CommunityToolkit/dotnet" RequestNavigate="OnLink">CommunityToolkit.Mvvm</Hyperlink>
+                                <Run Text="and the" />
+                                <Hyperlink NavigateUri="https://github.com/microsoft/terminal" RequestNavigate="OnLink">Windows Terminal</Hyperlink>
+                                <Run Text="control." />
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </Border>
 
                 <TextBlock Style="{StaticResource Caption}" Margin="2,14,0,0" TextWrapping="Wrap">
                     <Run Text="Settings are stored in" />

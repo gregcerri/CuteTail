@@ -72,6 +72,10 @@ public sealed class AppSettings
     public double BrowserWidth { get; set; } = 290;
     public bool AlwaysOnTop { get; set; }
     public bool RestoreSession { get; set; } = true;
+
+    /// <summary>Ask GitHub, at most once a day, whether a newer version is out.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+    public DateTime LastUpdateCheck { get; set; }
     public WindowPlacement Window { get; set; } = new();
     public List<HighlightRule> HighlightRules { get; set; } = HighlightRule.Defaults();
     public List<AlertRule> AlertRules { get; set; } = AlertRule.Defaults();
