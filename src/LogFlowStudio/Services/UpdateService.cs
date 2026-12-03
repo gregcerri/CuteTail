@@ -59,7 +59,8 @@ public static class UpdateService
     /// </summary>
     public static bool CanInstall(ReleaseInfo release)
     {
-        if (release.DownloadUrl == null || !string.IsNullOrEmpty(typeof(UpdateService).Assembly.Location) || ExePath.Length == 0)
+        // A build folder (dotnet run, Debug) has LogFlowStudio.dll next to the exe; the published single-file exe does not.
+        if (release.DownloadUrl == null || ExePath.Length == 0 || File.Exists(Path.Combine(AppContext.BaseDirectory, "LogFlowStudio.dll")))
             return false;
         try
         {
