@@ -1,8 +1,8 @@
-﻿LogFlow Studio - live log viewer for Windows
-============================================
+﻿CuteTail - live log viewer for Windows
+======================================
 
 INSTALL
-Copy this folder anywhere (for example C:\Tools\LogFlowStudio) and run LogFlowStudio.exe.
+Copy this folder anywhere (for example C:\Tools\CuteTail) and run CuteTail.exe.
 Nothing needs to be installed: .NET is already inside the exe.
 Requires 64-bit Windows 10 or 11.
 
@@ -15,7 +15,7 @@ FIRST START
   You can also open any log file with Open (Ctrl+O) or by dropping it on the window.
 
 SHORTCUT
-Right-click LogFlowStudio.exe -> "Show more options" -> "Send to" -> "Desktop (create shortcut)",
+Right-click CuteTail.exe -> "Show more options" -> "Send to" -> "Desktop (create shortcut)",
 or, while the app is open, right-click its taskbar icon -> "Pin to taskbar".
 
 SSH TERMINAL
@@ -26,19 +26,19 @@ The password is stored encrypted for your Windows user: on another PC you type i
 
 SETTINGS
 Each Windows user has their own settings (open tabs, filters, alerts, theme) in:
-  %AppData%\LogFlowStudio\settings.json
+  %AppData%\CuteTail\settings.json
 To move them to another PC, copy that file to the same place.
 
 UPDATE
 The app tells you when a new version is out: click "Update now" and it updates and restarts by itself.
-(Settings -> About -> Check now checks at once.) Or close LogFlow Studio and replace LogFlowStudio.exe
+(Settings -> About -> Check now checks at once.) Or close CuteTail and replace CuteTail.exe
 with the new version by hand. Settings are kept either way.
-New versions: https://github.com/gregcerri/LogFlowStudio/releases
+New versions: https://github.com/gregcerri/CuteTail/releases
 
 UNINSTALL
-Delete the folder. If you like, delete %AppData%\LogFlowStudio too.
+Delete the folder. If you like, delete %AppData%\CuteTail too.
 
 Main shortcuts: Ctrl+F find, Ctrl+G go to time, Ctrl+L clear screen,
 F5 reload, F11 focus mode, Ctrl+Shift+G message groups.
 
-License: MIT (see LICENSE.txt). Project page: https://github.com/gregcerri/LogFlowStudio
+License: MIT (see LICENSE.txt). Project page: https://github.com/gregcerri/CuteTail

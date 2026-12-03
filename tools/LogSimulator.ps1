@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
     Writes sample log lines to a file and rotates it like a typical logger (x.log -> x.log.1 -> ... -> x.log.N).
-    Use it to try LogFlow Studio: live tail, filters, Clear, Pause, rotation.
+    Use it to try CuteTail: live tail, filters, Clear, Pause, rotation.
 
 .EXAMPLE
     .\LogSimulator.ps1
     .\LogSimulator.ps1 -Folder C:\Temp\Logs\PC-127.0.0.1 -LinesPerSecond 400 -RotateAtMB 2
 #>
 param(
-    [string]$Folder = (Join-Path $env:TEMP "LogFlowStudio-sim\PC-127.0.0.1"),
+    [string]$Folder = (Join-Path $env:TEMP "CuteTail-sim\PC-127.0.0.1"),
     [int]$LinesPerSecond = 150,
     [double]$RotateAtMB = 1,
     [int]$MaxArchives = 5,

@@ -1,8 +1,8 @@
-﻿LogFlow Studio - visualizzatore di log
-====================================
+﻿CuteTail - visualizzatore di log
+================================
 
 INSTALLAZIONE
-Copia questa cartella dove vuoi (per esempio C:\Tools\LogFlowStudio) e avvia LogFlowStudio.exe.
+Copia questa cartella dove vuoi (per esempio C:\Tools\CuteTail) e avvia CuteTail.exe.
 Non serve installare nulla: .NET e' gia' incluso nell'exe.
 Requisiti: Windows 10 o 11 a 64 bit.
 
@@ -14,7 +14,7 @@ PRIMO AVVIO
   (es. D:\Logs\PC-10.0.0.5), in Impostazioni (icona ingranaggio) -> Devices folder.
 
 COLLEGAMENTO
-Tasto destro su LogFlowStudio.exe -> "Mostra altre opzioni" -> "Invia a" -> "Desktop (crea collegamento)",
+Tasto destro su CuteTail.exe -> "Mostra altre opzioni" -> "Invia a" -> "Desktop (crea collegamento)",
 oppure, con l'app aperta, tasto destro sull'icona nella barra delle applicazioni -> "Aggiungi alla barra delle applicazioni".
 
 TERMINALE SSH
@@ -25,19 +25,19 @@ Impostazioni -> SSH. La password e' salvata cifrata per l'utente Windows: su un 
 
 IMPOSTAZIONI
 Ogni utente ha le sue impostazioni (tab aperti, filtri, avvisi, tema) in:
-  %AppData%\LogFlowStudio\settings.json
+  %AppData%\CuteTail\settings.json
 Per portarle su un altro PC copia quel file nella stessa posizione.
 
 AGGIORNARE
 L'app avvisa quando esce una versione nuova: clic su "Update now" e si aggiorna e riavvia da sola.
-(Impostazioni -> About -> Check now controlla subito.) Oppure chiudi LogFlow Studio e sostituisci
-a mano LogFlowStudio.exe con la versione nuova. Le impostazioni restano in entrambi i casi.
-Nuove versioni: https://github.com/gregcerri/LogFlowStudio/releases
+(Impostazioni -> About -> Check now controlla subito.) Oppure chiudi CuteTail e sostituisci
+a mano CuteTail.exe con la versione nuova. Le impostazioni restano in entrambi i casi.
+Nuove versioni: https://github.com/gregcerri/CuteTail/releases
 
 DISINSTALLARE
-Cancella la cartella. Se vuoi, cancella anche %AppData%\LogFlowStudio.
+Cancella la cartella. Se vuoi, cancella anche %AppData%\CuteTail.
 
 Scorciatoie principali: Ctrl+F cerca, Ctrl+G vai a orario, Ctrl+L pulisci schermo,
 F5 ricarica, F11 modalita' focus, Ctrl+Shift+G gruppi di messaggi.
 
-Licenza: MIT (vedi LICENSE.txt). Pagina del progetto: https://github.com/gregcerri/LogFlowStudio
+Licenza: MIT (vedi LICENSE.txt). Pagina del progetto: https://github.com/gregcerri/CuteTail

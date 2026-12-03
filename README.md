@@ -1,4 +1,4 @@
-# LogFlow Studio
+# CuteTail
 
 A live log viewer for Windows (WPF, .NET 10, Fluent design), inspired by [SnakeTail](https://github.com/snakefoot/snaketail-net).
 It is built for a folder that collects the rotating logs of several machines, one sub-folder per machine,
@@ -7,14 +7,14 @@ for example `D:\Logs\PC-10.0.0.5\app.log`.
 The app never writes to the log files. It opens them read-only and shares them with the logger,
 so the logger can keep writing and rotating them while you read.
 
-![LogFlow Studio: devices panel, level chips and a live log](docs/screenshot.png)
+![CuteTail: devices panel, level chips and a live log](docs/screenshot.png)
 
 ## Run
 
-- **For other PCs:** copy `dist\LogFlowStudio` (or `dist\LogFlowStudio-win-x64.zip`) and run `LogFlowStudio.exe`. It is self-contained: .NET is inside the exe, so nothing needs to be installed. Run `build-dist.cmd` to rebuild it (tests, publish, zip).
-- `publish\LogFlowStudio.exe` is smaller but needs the .NET 10 Desktop Runtime installed.
-- From source: `dotnet run --project src/LogFlowStudio`.
-- Command line: `LogFlowStudio.exe <file> [<file> …]` opens those files in tabs.
+- **For other PCs:** copy `dist\CuteTail` (or `dist\CuteTail-win-x64.zip`) and run `CuteTail.exe`. It is self-contained: .NET is inside the exe, so nothing needs to be installed. Run `build-dist.cmd` to rebuild it (tests, publish, zip).
+- `publish\CuteTail.exe` is smaller but needs the .NET 10 Desktop Runtime installed.
+- From source: `dotnet run --project src/CuteTail`.
+- Command line: `CuteTail.exe <file> [<file> …]` opens those files in tabs.
 
 ## Features
 
@@ -94,7 +94,7 @@ so the logger can keep writing and rotating them while you read.
 
 ## Settings
 
-Settings are stored in `%AppData%\LogFlowStudio\settings.json`. Set the `LOGFLOWSTUDIO_SETTINGS` environment variable to use another file.
+Settings are stored in `%AppData%\CuteTail\settings.json`. Set the `CUTETAIL_SETTINGS` environment variable to use another file.
 
 | Setting | Default |
 | --- | --- |
@@ -105,16 +105,16 @@ Settings are stored in `%AppData%\LogFlowStudio\settings.json`. Set the `LOGFLOW
 
 ## Project layout
 
-- `src/LogFlowStudio.Core`: parser (source-location and log4net formats), tailer with rotation detection, document and filters, highlight rules, settings. No UI code.
-- `src/LogFlowStudio`: the WPF app (WPF-UI Fluent controls, CommunityToolkit.Mvvm). `Controls/LogViewControl.cs` draws only the visible lines, so millions of lines scroll smoothly.
-- `tests/LogFlowStudio.Tests`: xUnit tests (`dotnet test`).
+- `src/CuteTail.Core`: parser (source-location and log4net formats), tailer with rotation detection, document and filters, highlight rules, settings. No UI code.
+- `src/CuteTail`: the WPF app (WPF-UI Fluent controls, CommunityToolkit.Mvvm). `Controls/LogViewControl.cs` draws only the visible lines, so millions of lines scroll smoothly.
+- `tests/CuteTail.Tests`: xUnit tests (`dotnet test`).
 - `tools/LogSimulator.ps1`: writes sample lines and rotates the file, to try the viewer. Run it with `powershell -ExecutionPolicy Bypass -File tools\LogSimulator.ps1`.
 - `tools/make_icon.py`: builds `app.ico` and `app.png` from `tools/icon-source/icon.png` (needs Pillow).
 
 ## Publish
 
 ```powershell
-dotnet publish src/LogFlowStudio -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o publish
+dotnet publish src/CuteTail -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o publish
 ```
 
 ## Acknowledgements
