@@ -290,11 +290,13 @@
                                          ContextLine="{Binding ContextLine}"
                                          EmptyText="{Binding EmptyText}">
                     <controls:LogViewControl.ContextMenu>
-                        <ContextMenu>
-                            <MenuItem Header="Copy" InputGestureText="Ctrl+C" Command="{Binding CopyLinesCommand}">
+                        <ContextMenu Opened="OnLineMenuOpened">
+                            <MenuItem x:Name="CopyLinesItem" Header="Copy line" InputGestureText="Ctrl+C" Command="{Binding CopyLinesCommand}">
                                 <MenuItem.Icon><ui:SymbolIcon Symbol="Copy24" /></MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Copy message only" Command="{Binding CopyMessageCommand}" CommandParameter="{Binding ContextLine}" />
+                            <MenuItem x:Name="CopyMessagesItem" Header="Copy message only" InputGestureText="Ctrl+Shift+C" Command="{Binding CopyMessagesCommand}">
+                                <MenuItem.Icon><ui:SymbolIcon Symbol="TextQuote24" /></MenuItem.Icon>
+                            </MenuItem>
                             <Separator />
                             <MenuItem Header="Toggle bookmark" InputGestureText="Ctrl+F2" Command="{Binding ToggleBookmarkCommand}" CommandParameter="{Binding ContextLine}">
                                 <MenuItem.Icon><ui:SymbolIcon Symbol="Bookmark24" /></MenuItem.Icon>

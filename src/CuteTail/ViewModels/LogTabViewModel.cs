@@ -984,14 +984,22 @@ public sealed partial class LogTabViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- commands: copy / export
 
-    [RelayCommand]
-    private void CopyLines()
+    /// <summary>The lines a copy acts on: the selection, or the right-clicked line when nothing is selected.</summary>
+    public IReadOnlyList<LogLine> LinesToCopy()
     {
         var lines = Viewport?.GetSelectedLines() ?? [];
-        if (lines.Count == 0 && ContextLine != null)
-            lines = [ContextLine];
-        CopyText(string.Join(Environment.NewLine, lines.Select(TextOf)));
+        return lines.Count == 0 && ContextLine != null ? [ContextLine] : lines;
     }
+
+    /// <summary>One line of text per log line: the whole line (with its device in a timeline), or only its message.</summary>
+    public static string JoinLines(IEnumerable<LogLine> lines, bool messagesOnly) =>
+        string.Join(Environment.NewLine, lines.Select(line => messagesOnly ? line.MessageText : TextOf(line)));
+
+    [RelayCommand]
+    private void CopyLines() => CopyText(JoinLines(LinesToCopy(), messagesOnly: false));
+
+    [RelayCommand]
+    private void CopyMessages() => CopyText(JoinLines(LinesToCopy(), messagesOnly: true));
 
     [RelayCommand]
     private void CopyMessage(LogLine? line)

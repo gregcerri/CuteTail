@@ -69,6 +69,14 @@ public partial class LogTabView : UserControl
         }
     }
 
+    /// <summary>The copy items say how many lines they copy: the selection, or the right-clicked line.</summary>
+    private void OnLineMenuOpened(object sender, RoutedEventArgs e)
+    {
+        int count = Tab?.LinesToCopy().Count ?? 0;
+        CopyLinesItem.Header = count > 1 ? $"Copy {count:N0} lines" : "Copy line";
+        CopyMessagesItem.Header = count > 1 ? $"Copy {count:N0} messages only" : "Copy message only";
+    }
+
     private void OnPresetsClick(object sender, RoutedEventArgs e)
     {
         if (Window.GetWindow(this)?.DataContext is not MainViewModel main)

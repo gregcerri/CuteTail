@@ -51,7 +51,7 @@ so the logger can keep writing and rotating them while you read.
   - Clicking the notification jumps to the line.
   - The tray icon has "Mute alerts".
 - Activity sparkline (lines/s), badges with new errors on background tabs, and line details (Ctrl+D).
-- Export the shown lines or the selection to a file. Copy with Ctrl+C.
+- **Copy**: select lines (click, then Shift+click or drag) and right-click → Copy *n* lines (Ctrl+C) or Copy *n* messages only (Ctrl+Shift+C), which leaves out time, level, thread and source. Export writes the shown lines or the selection to a file.
 - **SSH terminal**, built into the bottom of the window. Open it from the SSH button in the toolbar or on a device card (or right-click a card); Ctrl+Shift+T shows or hides the panel.
   - It is offered for device folders whose name ends with an IPv4 address: that address is the host.
   - Each device opens in its own session tab, with a status dot, Reconnect and close. Drag the panel's top edge to resize it.
@@ -89,7 +89,8 @@ so the logger can keep writing and rotating them while you read.
 | F11 | Focus mode (only the log) |
 | Ctrl+Shift+T | Show / hide the SSH terminal |
 | Ctrl+Shift+F | Show / hide the filters |
-| Ctrl+C / Ctrl+A | Copy selected lines / select all |
+| Ctrl+C / Ctrl+Shift+C | Copy selected lines / only their messages |
+| Ctrl+A | Select all |
 | Ctrl + wheel, Ctrl+Plus/Minus/0 | Zoom |
 
 ## Settings

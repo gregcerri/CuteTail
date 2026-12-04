@@ -898,7 +898,7 @@ public sealed class LogViewControl : UserControl, ILogViewport
                 Refresh(keepFollowing: false);
                 break;
             case Key.A when ctrl: SelectAll(); break;
-            case Key.C when ctrl: CopySelection(); break;
+            case Key.C when ctrl: CopySelection(messagesOnly: shift); break;
             case Key.Space when !ctrl: IsPaused = !IsPaused; break;
             case Key.Escape:
                 _anchorNumber = _caretNumber = -1;
@@ -920,12 +920,13 @@ public sealed class LogViewControl : UserControl, ILogViewport
         EnsureVisible(index);
     }
 
-    public void CopySelection()
+    /// <summary>Copies the selected lines whole (Ctrl+C), or only their messages (Ctrl+Shift+C).</summary>
+    public void CopySelection(bool messagesOnly = false)
     {
         var lines = GetSelectedLines();
         if (lines.Count == 0)
             return;
-        string text = string.Join(Environment.NewLine, lines.Select(ViewModels.LogTabViewModel.TextOf));
+        string text = ViewModels.LogTabViewModel.JoinLines(lines, messagesOnly);
         try
         {
             Clipboard.SetText(text);
