@@ -88,6 +88,57 @@ public class FeatureTests
         Assert.False(TimeText.TryParseAgo("-5x", out _));
     }
 
+    // ---------------------------------------------------------------- what's new
+
+    [Fact]
+    public void WhatsNewShowsOnlyTheVersionsSinceTheLastRun()
+    {
+        var newest = WhatsNew.Entries[0].Version;
+        var older = WhatsNew.Entries[1].Version;
+
+        // Updated from the version just before the newest: only the newest one's news.
+        var one = WhatsNew.Between(older, newest);
+        Assert.Equal([newest], one.Select(e => e.Version));
+
+        // Version that ran before not known: everything up to now, newest first, at most MaxVersions.
+        var all = WhatsNew.Between(null, newest);
+        Assert.Equal(newest, all[0].Version);
+        Assert.True(all.Count <= WhatsNew.MaxVersions);
+
+        // Nothing new: same version, or an older app than the news.
+        Assert.Empty(WhatsNew.Between(newest, newest));
+        Assert.DoesNotContain(WhatsNew.Between(null, older), e => e.Version > older);
+    }
+
+    [Fact]
+    public void WhatsNewEntriesAreNewestFirstAndNotEmpty()
+    {
+        for (int i = 1; i < WhatsNew.Entries.Count; i++)
+            Assert.True(WhatsNew.Entries[i - 1].Version > WhatsNew.Entries[i].Version);
+        Assert.All(WhatsNew.Entries, e => Assert.NotEmpty(e.Items));
+    }
+
+    [Fact]
+    public void FirstStartIsToldApartFromAnUpdate()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"cutetail-test-{Guid.NewGuid():N}.json");
+        try
+        {
+            var fresh = SettingsStore.Load(path);
+            Assert.True(fresh.IsFirstStart);
+
+            fresh.LastRunVersion = "1.2.1";
+            SettingsStore.Save(fresh, path);
+            var again = SettingsStore.Load(path);
+            Assert.False(again.IsFirstStart);
+            Assert.Equal("1.2.1", again.LastRunVersion);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact]
     public void FindsFirstLineAtOrAfter()
     {

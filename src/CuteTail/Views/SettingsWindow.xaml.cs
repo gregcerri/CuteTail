@@ -64,6 +64,13 @@ public partial class SettingsWindow : FluentWindow
         }
     }
 
+    /// <summary>Shows the news of the latest versions in the main window (Settings stays open, with any change in it).</summary>
+    private void OnWhatsNew(object sender, RoutedEventArgs e)
+    {
+        (Owner as MainWindow)?.ShowWhatsNew(WhatsNew.Between(null, Services.UpdateService.Current));
+        UpdateStatus.Text = "What's new is shown in the main window.";
+    }
+
     /// <summary>The saved (encrypted) SSH password; only replaced when a new one is typed.</summary>
     private string _sshPassword;
 

@@ -35,6 +35,7 @@ public partial class MainWindow : FluentWindow
             vm.Browser.Start();
             UpdateToolLabels();
             _ = CheckForUpdatesInBackground();
+            ShowWhatsNewAfterUpdate();
         };
         // The tray icon of the alerts waits until the window is on screen, so it does not slow the start.
         ContentRendered += (_, _) => Dispatcher.BeginInvoke(vm.Alerts.Start, System.Windows.Threading.DispatcherPriority.ApplicationIdle);

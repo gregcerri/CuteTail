@@ -78,6 +78,13 @@ public sealed class AppSettings
     /// <summary>Ask GitHub, at most once a day, whether a newer version is out.</summary>
     public bool CheckForUpdates { get; set; } = true;
     public DateTime LastUpdateCheck { get; set; }
+
+    /// <summary>The version that ran last (e.g. "1.2.1"): when it changes, the app shows what is new.</summary>
+    public string LastRunVersion { get; set; } = "";
+
+    /// <summary>No settings file was there: a first start, with nothing to compare against.</summary>
+    [JsonIgnore]
+    public bool IsFirstStart { get; set; }
     public WindowPlacement Window { get; set; } = new();
     public List<HighlightRule> HighlightRules { get; set; } = HighlightRule.Defaults();
     public List<AlertRule> AlertRules { get; set; } = AlertRule.Defaults();
@@ -136,8 +143,9 @@ public static class SettingsStore
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             // A broken settings file must not stop the app; start from defaults.
+            return new AppSettings();
         }
-        return new AppSettings();
+        return new AppSettings { IsFirstStart = true };
     }
 
     /// <summary>The app's earlier names, newest first: their settings folders under %AppData%.</summary>

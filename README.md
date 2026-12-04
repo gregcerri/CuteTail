@@ -66,6 +66,7 @@ so the logger can keep writing and rotating them while you read.
 - Dark / light / system theme, always on top, Ctrl + mouse wheel zoom. Tabs and filters are restored at startup.
 - **Updates**: once a day the app asks GitHub whether a newer version is out (only the app's name and version are sent).
   - When there is one, a notice offers **Update now**: it downloads the new exe, puts it in place of the old one and restarts. Tabs and settings are kept.
+  - The first start after an update shows a **What's new** card with the changes. Settings → About opens it again.
   - Settings → About has **Check now** and a switch to turn the daily check off.
 
 ## Keyboard

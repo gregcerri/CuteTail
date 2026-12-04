@@ -626,5 +626,55 @@
                 </StackPanel>
             </Grid>
         </Border>
+
+        <!-- The first start after an update: what changed. Shown by ShowWhatsNew -->
+        <Border x:Name="WhatsNewPanel" Grid.Row="0" Grid.RowSpan="4" Width="440" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="0,0,28,44" Padding="18,16" CornerRadius="8" BorderThickness="1" Visibility="Collapsed"
+                Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" />
+            </Border.Effect>
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <Image Source="pack://application:,,,/Assets/app.png" Width="36" Height="36" Margin="0,0,12,0" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" VerticalAlignment="Top" Click="OnWhatsNewClose" ToolTip="Close">
+                        <ui:SymbolIcon Symbol="Dismiss20" />
+                    </Button>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="WhatsNewTitle" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="WhatsNewSubtitle" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,14,0,0">
+                    <ui:Button Content="Got it" Appearance="Primary" Click="OnWhatsNewClose" Margin="0,0,8,0" MinWidth="90" />
+                    <ui:Button Content="Release notes" Icon="{ui:SymbolIcon Open24}" Click="OnWhatsNewNotes" />
+                </StackPanel>
+                <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="WhatsNewList" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding VersionText, StringFormat='VERSION {0}'}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                                    <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2,0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="16" />
+                                                        <ColumnDefinition />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource Log.Accent}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="2,7,0,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="13" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
     </Grid>
 </ui:FluentWindow>

@@ -208,6 +208,7 @@
                             <ui:ToggleSwitch x:Name="UpdatesSwitch" Content="Check for updates once a day" Margin="0,14,0,0" />
                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                 <ui:Button x:Name="CheckNowButton" Content="Check now" Icon="{ui:SymbolIcon ArrowSync24}" Click="OnCheckNow" />
+                                <ui:Button Content="What's new" Icon="{ui:SymbolIcon Sparkle24}" Click="OnWhatsNew" Margin="8,0,0,0" />
                                 <TextBlock x:Name="UpdateStatus" Style="{StaticResource SettingHint}" VerticalAlignment="Center" Margin="12,0,0,0" />
                             </StackPanel>
 
