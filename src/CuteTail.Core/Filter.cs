@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace CuteTail.Core;
 
@@ -206,6 +207,11 @@ public static class TimeText
     public static bool TryResolve(string text, DateTime? earliest, DateTime? latest, out DateTime target)
     {
         target = default;
+        if (TryParseAgo(text, out var ago))
+        {
+            target = (latest ?? DateTime.Now) - ago;
+            return true;
+        }
         if (!TryParse(text, out long ticks, out bool timeOfDayOnly, out _))
             return false;
         if (!timeOfDayOnly)
@@ -222,6 +228,22 @@ public static class TimeText
                 return true;
         }
         target = last.Date.AddTicks(ticks);
+        return true;
+    }
+
+    private static readonly Regex AgoPattern = new(
+        @"^-\s*(?:(?<h>\d+)\s*h)?\s*(?:(?<m>\d+)\s*m(?:in)?)?\s*(?:(?<s>\d+)\s*s)?$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>"-30s", "-5m", "-1h30m": how long before the newest line.</summary>
+    public static bool TryParseAgo(string text, out TimeSpan ago)
+    {
+        ago = default;
+        var match = AgoPattern.Match(text.Trim());
+        if (!match.Success || (!match.Groups["h"].Success && !match.Groups["m"].Success && !match.Groups["s"].Success))
+            return false;
+        static int Part(Group group) => group.Success && int.TryParse(group.Value, out int value) ? value : 0;
+        ago = new TimeSpan(Part(match.Groups["h"]), Part(match.Groups["m"]), Part(match.Groups["s"]));
         return true;
     }
 

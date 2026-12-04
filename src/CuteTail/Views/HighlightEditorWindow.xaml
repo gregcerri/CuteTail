@@ -4,7 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:local="clr-namespace:CuteTail.Views"
                  Title="Highlight rules" Width="1060" Height="640" MinWidth="820" MinHeight="380"
-                 ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round"
+                 ExtendsContentIntoTitleBar="True" WindowBackdropType="None" WindowCornerPreference="Round"
                  WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <ui:FluentWindow.Resources>
         <DataTemplate x:Key="Swatch">

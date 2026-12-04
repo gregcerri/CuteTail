@@ -10,7 +10,7 @@
                  mc:Ignorable="d"
                  d:DataContext="{d:DesignInstance vm:MainViewModel}"
                  Title="CuteTail" Icon="pack://application:,,,/Assets/app.ico" Width="1400" Height="860" MinWidth="820" MinHeight="480"
-                 ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round"
+                 ExtendsContentIntoTitleBar="True" WindowBackdropType="None" WindowCornerPreference="Round"
                  WindowStartupLocation="CenterScreen" AllowDrop="True"
                  Topmost="{Binding AlwaysOnTop}">
 
@@ -72,6 +72,7 @@
 
         <Style x:Key="TabStripItem" TargetType="ListBoxItem">
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -144,136 +145,220 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Title="CuteTail" Grid.Row="0">
-            <ui:TitleBar.Icon>
-                <ui:ImageIcon Source="pack://application:,,,/Assets/app.png" />
-            </ui:TitleBar.Icon>
+        <!--
+            The title bar holds the toolbar, so no row is spent on the title alone: the cat icon, then the buttons
+            in groups by what they do (files, live view, finding, view), the app buttons next to the window buttons.
+            Labels hide when the window is too narrow for them (UpdateToolLabels).
+        -->
+        <ui:TitleBar x:Name="AppTitleBar" Title="CuteTail" Grid.Row="0" ShowHelp="False">
+            <ui:TitleBar.Style>
+                <!-- Slim in focus mode, so the log gets the height. -->
+                <Style TargetType="ui:TitleBar" BasedOn="{StaticResource {x:Type ui:TitleBar}}">
+                    <Setter Property="Height" Value="54" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding FocusMode}" Value="True">
+                            <Setter Property="Height" Value="32" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ui:TitleBar.Style>
+            <ui:TitleBar.Header>
+                <DockPanel>
+                    <!-- The cat, larger than the standard title-bar icon (WPF-UI keeps that one small) -->
+                    <Image Source="pack://application:,,,/Assets/app.png" DockPanel.Dock="Left" VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" ToolTip="CuteTail">
+                        <Image.Style>
+                            <Style TargetType="Image">
+                                <Setter Property="Width" Value="34" />
+                                <Setter Property="Height" Value="34" />
+                                <Setter Property="Margin" Value="2,0,6,0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FocusMode}" Value="True">
+                                        <Setter Property="Width" Value="22" />
+                                        <Setter Property="Height" Value="22" />
+                                        <Setter Property="Margin" Value="0,0,0,0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Image.Style>
+                    </Image>
+                    <Grid>
+                        <StackPanel x:Name="LeftTools" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0"
+                                    Visibility="{Binding FocusMode, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                            <!-- Files and devices -->
+                            <Border Style="{StaticResource ToolGroup}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding ShowBrowser}" ToolTip="Devices panel (Ctrl+B)">
+                                        <ui:SymbolIcon Symbol="PanelLeft24" />
+                                    </ToggleButton>
+                                    <Button Style="{StaticResource ToolButton}" Command="{Binding OpenFileCommand}" ToolTip="Open log file (Ctrl+O)">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="FolderOpen24" />
+                                            <TextBlock Text="Open" Style="{StaticResource ToolLabel}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Command="{Binding OpenSeriesOfCurrentCommand}" IsEnabled="{Binding HasTabs}"
+                                            ToolTip="Open this log together with all its rotated files (.log.1 … .log.N)">
+                                        <ui:SymbolIcon Symbol="DocumentMultiple24" />
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Command="{Binding NewTimelineCommand}" AutomationProperties.Name="Timeline"
+                                            ToolTip="Timeline: merge the logs of several devices in time order">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="Timeline24" />
+                                            <TextBlock Text="Timeline" Style="{StaticResource ToolLabel}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Command="{Binding OpenSshCommand}" IsEnabled="{Binding HasTabs}"
+                                            Visibility="{Binding SshEnabled, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="SSH"
+                                            ToolTip="SSH terminal on the device of this log (in a timeline: the device of the selected line)">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="WindowConsole20" />
+                                            <TextBlock Text="SSH" Style="{StaticResource ToolLabel}" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Live view -->
+                            <Border Style="{StaticResource ToolGroup}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.IsFollowing}" IsEnabled="{Binding HasTabs}"
+                                                  ToolTip="Follow the end of the file (End)">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="ArrowDown24" />
+                                            <TextBlock Text="Follow" Style="{StaticResource ToolLabel}" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                    <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.IsPaused}" IsEnabled="{Binding HasTabs}"
+                                                  ToolTip="Pause the view; new lines are kept and shown on resume (Space)">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="Pause24" />
+                                            <TextBlock Text="Pause" Style="{StaticResource ToolLabel}" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                    <Button Style="{StaticResource ToolButton}" Command="{Binding ClearCommand}" IsEnabled="{Binding HasTabs}"
+                                            ToolTip="Clear the screen (Ctrl+L). The log file is not touched; Reload brings the lines back.">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="Broom24" />
+                                            <TextBlock Text="Clear" Style="{StaticResource ToolLabel}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Command="{Binding ReloadCommand}" IsEnabled="{Binding HasTabs}" ToolTip="Reload from the file (F5)">
+                                        <ui:SymbolIcon Symbol="ArrowClockwise24" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Finding -->
+                            <Border Style="{StaticResource ToolGroup}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding ShowFilterBar}" IsEnabled="{Binding HasTabs}"
+                                                  ToolTip="Show / hide the filters (Ctrl+Shift+F)" AutomationProperties.Name="Filters">
+                                        <ui:SymbolIcon Symbol="Filter24" />
+                                    </ToggleButton>
+                                    <Button Style="{StaticResource ToolButton}" Command="{Binding FindCommand}" IsEnabled="{Binding HasTabs}" ToolTip="Find (Ctrl+F, F3 / Shift+F3)">
+                                        <ui:SymbolIcon Symbol="Search24" />
+                                    </Button>
+                                    <Button Style="{StaticResource ToolButton}" Command="{Binding GoToTimeCommand}" IsEnabled="{Binding HasTabs}" ToolTip="Go to time (Ctrl+G)" AutomationProperties.Name="Go to time">
+                                        <ui:SymbolIcon Symbol="CalendarClock24" />
+                                    </Button>
+                                    <Button x:Name="BookmarksButton" Style="{StaticResource ToolButton}" Click="OnBookmarksClick" IsEnabled="{Binding HasTabs}"
+                                            ToolTip="Bookmarks (Ctrl+F2 toggle, F2 / Shift+F2 jump)">
+                                        <ui:SymbolIcon Symbol="Bookmark24" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- View -->
+                            <Border Style="{StaticResource ToolGroup}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.ShowGroups}" IsEnabled="{Binding HasTabs}" AutomationProperties.Name="Message groups"
+                                                  ToolTip="Message groups: similar messages counted together (Ctrl+Shift+G)">
+                                        <ui:SymbolIcon Symbol="GroupList24" />
+                                    </ToggleButton>
+                                    <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.ColumnsMode}" IsEnabled="{Binding HasTabs}" ToolTip="Columns view (Ctrl+T)">
+                                        <ui:SymbolIcon Symbol="Table24" />
+                                    </ToggleButton>
+                                    <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.WordWrap}" IsEnabled="{Binding HasTabs}" ToolTip="Word wrap (Alt+Z)">
+                                        <ui:SymbolIcon Symbol="TextWrap24" />
+                                    </ToggleButton>
+                                    <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.ShowDetails}" IsEnabled="{Binding HasTabs}" ToolTip="Line details (Ctrl+D)">
+                                        <ui:SymbolIcon Symbol="Info24" />
+                                    </ToggleButton>
+                                    <Button x:Name="ExportButton" Style="{StaticResource ToolButton}" Click="OnExportClick" IsEnabled="{Binding HasTabs}" ToolTip="Export lines to a file">
+                                        <ui:SymbolIcon Symbol="ArrowExportLtr24" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <!-- Focus mode: toolbar and tabs are hidden; the log shown and a way back take their place -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0"
+                                    Visibility="{Binding FocusMode, Converter={StaticResource BoolToVis}}">
+                            <TextBlock FontSize="12" VerticalAlignment="Center" DataContext="{Binding SelectedTab}" ToolTip="{Binding ToolTip}">
+                                <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" />
+                                <Run Text="{Binding HeaderNote, Mode=OneWay}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            </TextBlock>
+                            <StackPanel Orientation="Horizontal" Margin="12,0,0,0" DataContext="{Binding SelectedTab}" ToolTip="Filters are on (F11 to see them)"
+                                        Visibility="{Binding IsFilterActive, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                <ui:SymbolIcon Symbol="Filter24" FontSize="13" Foreground="{DynamicResource Log.Accent}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <Run Text="{Binding ShownLines, Mode=OneWay, StringFormat=N0}" />
+                                    <Run Text="of" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    <Run Text="{Binding TotalLines, Mode=OneWay, StringFormat=N0}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                       Text="{Binding Tabs.Count, StringFormat='{}{0} tabs · Ctrl+Tab'}"
+                                       Visibility="{Binding HasManyTabs, Converter={StaticResource BoolToVis}}" />
+                            <Border CornerRadius="12" Padding="12,2,4,2" Margin="14,0,0,0" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Focus mode" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <Button Style="{StaticResource ToolButton}" Height="24" Margin="8,0,0,0" Padding="8,0" Command="{Binding ExitFocusModeCommand}"
+                                            ToolTip="Show toolbar, devices, filters and status bar again (F11)">
+                                        <TextBlock Text="Exit  (F11)" FontSize="12" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </ui:TitleBar.Header>
+            <ui:TitleBar.TrailingContent>
+                <Grid x:Name="RightTools" VerticalAlignment="Center"
+                      Visibility="{Binding FocusMode, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                    <Border Style="{StaticResource ToolGroup}" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource ToolButton}" Click="OnAlertsClick" AutomationProperties.Name="Alerts" ToolTip="Alerts: Windows notification or sound when a new line matches">
+                                <Grid>
+                                    <ui:SymbolIcon Symbol="Alert24" Visibility="{Binding AlertsMuted, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                    <ui:SymbolIcon Symbol="AlertOff24" Foreground="{DynamicResource Log.Warning}"
+                                                   Visibility="{Binding AlertsMuted, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Button>
+                            <Button Style="{StaticResource ToolButton}" Click="OnHighlightsClick" ToolTip="Highlight rules">
+                                <ui:SymbolIcon Symbol="Color24" />
+                            </Button>
+                            <Button Style="{StaticResource ToolButton}" Command="{Binding ToggleThemeCommand}" ToolTip="Light / dark theme" AutomationProperties.Name="Theme">
+                                <Grid>
+                                    <ui:SymbolIcon Symbol="WeatherSunny24" Visibility="{Binding IsDarkTheme, Converter={StaticResource BoolToVis}}" />
+                                    <ui:SymbolIcon Symbol="WeatherMoon24" Visibility="{Binding IsDarkTheme, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                </Grid>
+                            </Button>
+                            <Button Style="{StaticResource ToolButton}" Command="{Binding ToggleFocusModeCommand}" ToolTip="Focus mode: only the log, as tall as possible (F11)"
+                                    AutomationProperties.Name="Focus mode">
+                                <ui:SymbolIcon Symbol="FullScreenMaximize24" />
+                            </Button>
+                            <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding AlwaysOnTop}" ToolTip="Always on top">
+                                <ui:SymbolIcon Symbol="Pin24" />
+                            </ToggleButton>
+                            <Button Style="{StaticResource ToolButton}" Click="OnSettingsClick" ToolTip="Settings" AutomationProperties.Name="Settings">
+                                <ui:SymbolIcon Symbol="Settings24" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
-
-        <!-- ============================== Toolbar ============================== -->
-        <DockPanel Grid.Row="1" Margin="12,0,12,8" LastChildFill="False"
-                   Visibility="{Binding FocusMode, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding ShowBrowser}" ToolTip="Devices panel (Ctrl+B)">
-                    <ui:SymbolIcon Symbol="PanelLeft24" />
-                </ToggleButton>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding OpenFileCommand}" ToolTip="Open log file (Ctrl+O)">
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="FolderOpen24" />
-                        <TextBlock Text="Open" Margin="6,0,2,0" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding OpenSeriesOfCurrentCommand}" IsEnabled="{Binding HasTabs}"
-                        ToolTip="Open this log together with all its rotated files (.log.1 … .log.N)">
-                    <ui:SymbolIcon Symbol="DocumentMultiple24" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding NewTimelineCommand}" AutomationProperties.Name="Timeline"
-                        ToolTip="Timeline: merge the logs of several devices in time order">
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="Timeline24" />
-                        <TextBlock Text="Timeline" Margin="6,0,2,0" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-
-                <Button Style="{StaticResource ToolButton}" Command="{Binding OpenSshCommand}" IsEnabled="{Binding HasTabs}"
-                        Visibility="{Binding SshEnabled, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="SSH"
-                        ToolTip="SSH terminal on the device of this log (in a timeline: the device of the selected line)">
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="WindowConsole20" />
-                        <TextBlock Text="SSH" Margin="6,0,2,0" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-
-                <Border Style="{StaticResource ToolSeparator}" />
-
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.IsFollowing}" IsEnabled="{Binding HasTabs}"
-                              ToolTip="Follow the end of the file (End)">
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="ArrowDown24" />
-                        <TextBlock Text="Follow" Margin="6,0,2,0" VerticalAlignment="Center" />
-                    </StackPanel>
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.IsPaused}" IsEnabled="{Binding HasTabs}"
-                              ToolTip="Pause the view; new lines are kept and shown on resume (Space)">
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="Pause24" />
-                        <TextBlock Text="Pause" Margin="6,0,2,0" VerticalAlignment="Center" />
-                    </StackPanel>
-                </ToggleButton>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding ClearCommand}" IsEnabled="{Binding HasTabs}"
-                        ToolTip="Clear the screen (Ctrl+L). The log file is not touched; Reload brings the lines back.">
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="Broom24" />
-                        <TextBlock Text="Clear" Margin="6,0,2,0" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding ReloadCommand}" IsEnabled="{Binding HasTabs}" ToolTip="Reload from the file (F5)">
-                    <ui:SymbolIcon Symbol="ArrowClockwise24" />
-                </Button>
-
-                <Border Style="{StaticResource ToolSeparator}" />
-
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding ShowFilterBar}" IsEnabled="{Binding HasTabs}"
-                              ToolTip="Show / hide the filters (Ctrl+Shift+F)" AutomationProperties.Name="Filters">
-                    <ui:SymbolIcon Symbol="Filter24" />
-                </ToggleButton>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding FindCommand}" IsEnabled="{Binding HasTabs}" ToolTip="Find (Ctrl+F, F3 / Shift+F3)">
-                    <ui:SymbolIcon Symbol="Search24" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding GoToTimeCommand}" IsEnabled="{Binding HasTabs}" ToolTip="Go to time (Ctrl+G)" AutomationProperties.Name="Go to time">
-                    <ui:SymbolIcon Symbol="CalendarClock24" />
-                </Button>
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.ShowGroups}" IsEnabled="{Binding HasTabs}" AutomationProperties.Name="Message groups"
-                              ToolTip="Message groups: similar messages counted together (Ctrl+Shift+G)">
-                    <ui:SymbolIcon Symbol="GroupList24" />
-                </ToggleButton>
-                <Button x:Name="BookmarksButton" Style="{StaticResource ToolButton}" Click="OnBookmarksClick" IsEnabled="{Binding HasTabs}"
-                        ToolTip="Bookmarks (Ctrl+F2 toggle, F2 / Shift+F2 jump)">
-                    <ui:SymbolIcon Symbol="Bookmark24" />
-                </Button>
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.ColumnsMode}" IsEnabled="{Binding HasTabs}" ToolTip="Columns view (Ctrl+T)">
-                    <ui:SymbolIcon Symbol="Table24" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.WordWrap}" IsEnabled="{Binding HasTabs}" ToolTip="Word wrap (Alt+Z)">
-                    <ui:SymbolIcon Symbol="TextWrap24" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding SelectedTab.ShowDetails}" IsEnabled="{Binding HasTabs}" ToolTip="Line details (Ctrl+D)">
-                    <ui:SymbolIcon Symbol="Info24" />
-                </ToggleButton>
-                <Button x:Name="ExportButton" Style="{StaticResource ToolButton}" Click="OnExportClick" IsEnabled="{Binding HasTabs}" ToolTip="Export lines to a file">
-                    <ui:SymbolIcon Symbol="ArrowExportLtr24" />
-                </Button>
-            </StackPanel>
-
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                <Button Style="{StaticResource ToolButton}" Click="OnAlertsClick" AutomationProperties.Name="Alerts" ToolTip="Alerts: Windows notification or sound when a new line matches">
-                    <Grid>
-                        <ui:SymbolIcon Symbol="Alert24" Visibility="{Binding AlertsMuted, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
-                        <ui:SymbolIcon Symbol="AlertOff24" Foreground="{DynamicResource Log.Warning}"
-                                       Visibility="{Binding AlertsMuted, Converter={StaticResource BoolToVis}}" />
-                    </Grid>
-                </Button>
-                <Button Style="{StaticResource ToolButton}" Click="OnHighlightsClick" ToolTip="Highlight rules">
-                    <ui:SymbolIcon Symbol="Color24" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding ToggleThemeCommand}" ToolTip="Light / dark theme">
-                    <Grid>
-                        <ui:SymbolIcon Symbol="WeatherSunny24" Visibility="{Binding IsDarkTheme, Converter={StaticResource BoolToVis}}" />
-                        <ui:SymbolIcon Symbol="WeatherMoon24" Visibility="{Binding IsDarkTheme, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
-                    </Grid>
-                </Button>
-                <Button Style="{StaticResource ToolButton}" Command="{Binding ToggleFocusModeCommand}" ToolTip="Focus mode: only the log, as tall as possible (F11)"
-                        AutomationProperties.Name="Focus mode">
-                    <ui:SymbolIcon Symbol="FullScreenMaximize24" />
-                </Button>
-                <ToggleButton Style="{StaticResource ToolToggle}" IsChecked="{Binding AlwaysOnTop}" ToolTip="Always on top">
-                    <ui:SymbolIcon Symbol="Pin24" />
-                </ToggleButton>
-                <Button Style="{StaticResource ToolButton}" Click="OnSettingsClick" ToolTip="Settings" AutomationProperties.Name="Settings">
-                    <ui:SymbolIcon Symbol="Settings24" />
-                </Button>
-            </StackPanel>
-        </DockPanel>
 
         <!-- ============================== Main area ============================== -->
         <Grid Grid.Row="2" Margin="12,0,12,0">
@@ -295,9 +380,48 @@
                     <RowDefinition x:Name="TerminalRow" Height="0" />
                 </Grid.RowDefinitions>
 
-                <ListBox Style="{StaticResource TabStrip}" ItemContainerStyle="{StaticResource TabStripItem}" ItemTemplate="{StaticResource TabHeaderTemplate}"
-                         ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}"
-                         Visibility="{Binding HasTabs, Converter={StaticResource BoolToVis}}" />
+                <!-- Tabs, and beside them (where there is room anyway) the reminder that hidden filters are at work -->
+                <Grid Visibility="{Binding TabStripVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ListBox Style="{StaticResource TabStrip}" ItemContainerStyle="{StaticResource TabStripItem}" ItemTemplate="{StaticResource TabHeaderTemplate}"
+                             ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" HorizontalAlignment="Left" />
+                    <Border Grid.Column="1" Padding="10,2,3,2" Margin="12,0,0,6" CornerRadius="16" VerticalAlignment="Center"
+                            Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding FilterBarVisible}" Value="False" />
+                                            <Condition Binding="{Binding SelectedTab.IsFilterActive}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Filter24" FontSize="14" Foreground="{DynamicResource Log.Accent}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock FontSize="12" VerticalAlignment="Center" DataContext="{Binding SelectedTab}">
+                                <Run Text="Filtered ·" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <Run Text="{Binding ShownLines, Mode=OneWay, StringFormat=N0}" FontWeight="SemiBold" />
+                                <Run Text="of" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <Run Text="{Binding TotalLines, Mode=OneWay, StringFormat=N0}" />
+                            </TextBlock>
+                            <Button Style="{StaticResource ToolButton}" Height="26" Padding="8,0" Margin="8,0,0,0" ToolTip="Show the filters (Ctrl+Shift+F)"
+                                    Command="{Binding ToggleFilterBarCommand}">
+                                <TextBlock Text="Show filters" FontSize="12" />
+                            </Button>
+                            <Button Style="{StaticResource ToolButton}" Height="26" Padding="8,0" Command="{Binding SelectedTab.ClearFilterCommand}" ToolTip="Clear all filters">
+                                <TextBlock Text="Clear" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
                 <ItemsControl Grid.Row="1" ItemsSource="{Binding Tabs}" Focusable="False">
                     <ItemsControl.ItemsPanel>
@@ -474,19 +598,6 @@
             </StackPanel>
         </DockPanel>
         </Grid>
-
-        <!-- Focus mode: a way back -->
-        <Border Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="12" Padding="12,2,4,2"
-                Background="{DynamicResource SubtleFillColorSecondaryBrush}" WindowChrome.IsHitTestVisibleInChrome="True"
-                Visibility="{Binding FocusMode, Converter={StaticResource BoolToVis}}">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Focus mode" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                <Button Style="{StaticResource ToolButton}" Height="24" Margin="8,0,0,0" Padding="8,0" Command="{Binding ExitFocusModeCommand}"
-                        WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Show toolbar, devices, filters and status bar again (F11)">
-                    <TextBlock Text="Exit  (F11)" FontSize="12" />
-                </Button>
-            </StackPanel>
-        </Border>
 
         <ui:SnackbarPresenter x:Name="SnackbarPresenter" Grid.Row="0" Grid.RowSpan="4" VerticalAlignment="Bottom" Margin="0,0,0,40" />
 

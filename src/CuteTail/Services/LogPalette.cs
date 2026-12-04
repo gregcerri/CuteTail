@@ -10,6 +10,9 @@ public sealed class LogPalette
     public required Brush Background { get; init; }
     public required Brush Text { get; init; }
     public required Brush TextDim { get; init; }
+
+    /// <summary>The date of a timestamp: it repeats on every line, so it steps back further than the time.</summary>
+    public required Brush DateText { get; init; }
     public required Brush LineNumber { get; init; }
     public required Brush DebugText { get; init; }
     public required Brush Debug { get; init; }
@@ -66,6 +69,7 @@ public sealed class LogPalette
         Background = B("#1E1F22"),
         Text = B("#DCDFE4"),
         TextDim = B("#7D8590"),
+        DateText = B("#5A616B"),
         LineNumber = B("#4D525B"),
         DebugText = B("#AAB0B9"),
         Debug = B("#8A8F98"),
@@ -97,6 +101,7 @@ public sealed class LogPalette
         Background = B("#FBFBFC"),
         Text = B("#1F2328"),
         TextDim = B("#6E7781"),
+        DateText = B("#A0A8B1"),
         LineNumber = B("#A6ADB6"),
         DebugText = B("#57606A"),
         Debug = B("#6E7781"),

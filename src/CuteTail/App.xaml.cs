@@ -34,14 +34,16 @@ public partial class App : Application
         // Runs after the window's own Closing handler, which saves the session.
         window.Closing += (_, _) => _closing = true;
         ThemeService.Apply(settings.Theme, window);
-        window.Show();
 
+        // Tabs first, window after: shown the other way round, the start page flashes before the logs come back.
+        // (The tabs only start loading here; the files are read in the background.)
         vm.RestoreSession();
         foreach (string arg in e.Args)
         {
             if (File.Exists(arg))
                 vm.Open(arg);
         }
+        window.Show();
     }
 
     /// <summary>The main window is closed: session and settings are already saved.</summary>

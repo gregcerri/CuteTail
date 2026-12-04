@@ -46,6 +46,8 @@ public sealed partial class MainViewModel : ObservableObject
         Tabs.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasTabs));
+            OnPropertyChanged(nameof(HasManyTabs));
+            OnPropertyChanged(nameof(TabStripVisible));
             OnPropertyChanged(nameof(RecentFiles));
             Browser.UpdateOpenState();
         };
@@ -56,6 +58,7 @@ public sealed partial class MainViewModel : ObservableObject
     public AlertService Alerts { get; }
     public ObservableCollection<LogTabViewModel> Tabs { get; } = [];
     public bool HasTabs => Tabs.Count > 0;
+    public bool HasManyTabs => Tabs.Count > 1;
     public IReadOnlyList<string> RecentFiles => Settings.RecentFiles.Take(6).ToList();
 
     /// <summary>A message to show as a toast.</summary>
@@ -164,10 +167,13 @@ public sealed partial class MainViewModel : ObservableObject
             ShowTerminal = false;
     }
 
-    /// <summary>Only the tabs and the log: toolbar, devices panel, filters and status bar are hidden.</summary>
+    /// <summary>Only the log: toolbar, tabs, devices panel, filters and status bar are hidden, and the title bar is slim.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FilterBarVisible))]
+    [NotifyPropertyChangedFor(nameof(TabStripVisible))]
     private bool _focusMode;
+
+    public bool TabStripVisible => HasTabs && !FocusMode;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FilterBarVisible))]

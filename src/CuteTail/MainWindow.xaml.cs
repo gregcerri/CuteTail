@@ -1,7 +1,9 @@
 ﻿using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using CuteTail.ViewModels;
 using CuteTail.Views;
 using Wpf.Ui.Controls;
@@ -31,12 +33,59 @@ public partial class MainWindow : FluentWindow
         Loaded += (_, _) =>
         {
             vm.Browser.Start();
+            UpdateToolLabels();
             _ = CheckForUpdatesInBackground();
         };
+        // The tray icon of the alerts waits until the window is on screen, so it does not slow the start.
+        ContentRendered += (_, _) => Dispatcher.BeginInvoke(vm.Alerts.Start, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Closing += OnClosing;
         Closed += OnClosedRestart;
         Drop += OnDrop;
         DragOver += OnDragOver;
+        SizeChanged += (_, _) => UpdateToolLabels();
+        SourceInitialized += (_, _) => HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(KeepVisible);
+    }
+
+    /// <summary>
+    /// WPF's window chrome turns WS_VISIBLE off and back on around each WM_SIZE of a maximized window, to update the
+    /// system menu without redrawing. When the window opens maximized this can make it vanish for a moment and come
+    /// back. A style change that only hides the window is turned into no change (hiding for real goes through
+    /// ShowWindow, which does not pass here).
+    /// </summary>
+    private static IntPtr KeepVisible(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WM_STYLECHANGING = 0x007C, GWL_STYLE = -16, WS_VISIBLE = 0x10000000;
+        if (msg == WM_STYLECHANGING && wParam.ToInt32() == GWL_STYLE)
+        {
+            int oldStyle = Marshal.ReadInt32(lParam);
+            int newStyle = Marshal.ReadInt32(lParam, 4);
+            if ((oldStyle & WS_VISIBLE) != 0 && newStyle == (oldStyle & ~WS_VISIBLE))
+                Marshal.WriteInt32(lParam, 4, oldStyle);
+        }
+        return IntPtr.Zero;
+    }
+
+    /// <summary>Width of the toolbar with its labels, measured while they show.</summary>
+    private double _fullToolbarWidth;
+
+    /// <summary>The title bar takes the icon and the window buttons; the toolbar gets the rest.</summary>
+    private const double TitleBarReserved = 200;
+
+    /// <summary>Shows the labels next to the toolbar icons only when they fit, else icons alone.</summary>
+    private void UpdateToolLabels()
+    {
+        if (!IsLoaded)
+            return;
+        bool showing = Resources["ToolLabelVisibility"] is not Visibility current || current == Visibility.Visible;
+        if (showing && LeftTools.IsVisible)
+        {
+            LeftTools.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            RightTools.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            _fullToolbarWidth = LeftTools.DesiredSize.Width + RightTools.DesiredSize.Width;
+        }
+        var visibility = _fullToolbarWidth > 0 && _fullToolbarWidth <= ActualWidth - TitleBarReserved ? Visibility.Visible : Visibility.Collapsed;
+        if (Resources["ToolLabelVisibility"] is not Visibility old || old != visibility)
+            Resources["ToolLabelVisibility"] = visibility;
     }
 
     public void ShowToast(string message, bool isError = false)
@@ -174,7 +223,7 @@ public partial class MainWindow : FluentWindow
             menu.Items.Add(new Separator());
             foreach (var line in lines.Take(40))
             {
-                string text = line.Raw.Length > 110 ? line.Raw[..110] + "…" : line.Raw;
+                string text = line.Raw.Length > 110 ? line.Raw[..110] + "â€¦" : line.Raw;
                 var item = new MenuItem { Header = text, FontFamily = (System.Windows.Media.FontFamily)FindResource("MonoFont"), FontSize = 12 };
                 item.Click += (_, _) => tab.GoToLine(line);
                 menu.Items.Add(item);
@@ -191,8 +240,8 @@ public partial class MainWindow : FluentWindow
         if (tab == null)
             return;
         var menu = new ContextMenu { PlacementTarget = ExportButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        menu.Items.Add(MenuItemFor("Export shown lines…", null, SymbolRegular.ArrowExportLtr24, async () => await tab.ExportFiltered()));
-        menu.Items.Add(MenuItemFor("Export selected lines…", null, SymbolRegular.CopySelect20, async () => await tab.ExportSelection()));
+        menu.Items.Add(MenuItemFor("Export shown linesâ€¦", null, SymbolRegular.ArrowExportLtr24, async () => await tab.ExportFiltered()));
+        menu.Items.Add(MenuItemFor("Export selected linesâ€¦", null, SymbolRegular.CopySelect20, async () => await tab.ExportSelection()));
         menu.IsOpen = true;
     }
 
@@ -220,11 +269,16 @@ public partial class MainWindow : FluentWindow
         var tab = _vm.SelectedTab;
         if (tab == null)
             return;
-        string? text = InputDialog.Show(this, "Go to time", "Time to jump to: HH:mm, HH:mm:ss or yyyy-MM-dd HH:mm:ss", _lastGoToTime);
+        // Start from the time of the selected line, so a small change of it is quick to type.
+        string initial = tab.SelectedLine?.Timestamp is { } selected ? selected.ToString("HH:mm:ss") : _lastGoToTime;
+        var (first, last) = tab.TimeRange();
+        string? text = GoToTimeDialog.Show(this, initial, first, last);
         if (string.IsNullOrWhiteSpace(text))
             return;
-        _lastGoToTime = text.Trim();
-        string? problem = tab.GoToTime(_lastGoToTime);
+        text = text.Trim();
+        if (text is not ("start" or "end"))
+            _lastGoToTime = text;
+        string? problem = tab.GoToTime(text);
         if (problem != null)
             ShowToast(problem);
     }

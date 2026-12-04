@@ -47,6 +47,11 @@ public sealed class LogViewControl : UserControl, ILogViewport
     private int _hChar;
     private long _anchorNumber = -1;
     private long _caretNumber = -1;
+
+    // The selection: the range anchor…caret (when _rangeSelected) plus the ranges picked earlier with Ctrl+click.
+    // All of them are line numbers, so they survive new lines and filter changes.
+    private bool _rangeSelected;
+    private readonly List<(long From, long To)> _picked = [];
     private bool _updatingBars;
     private bool _minimapDrag;
     private double _thumbGrab;
@@ -319,7 +324,7 @@ public sealed class LogViewControl : UserControl, ILogViewport
         }
         _count = newDoc?.View.Count ?? 0;
         _top = 0;
-        _anchorNumber = _caretNumber = -1;
+        ClearSelection();
         Refresh(keepFollowing: true);
     }
 
@@ -415,7 +420,8 @@ public sealed class LogViewControl : UserControl, ILogViewport
     private double ColumnEdge(int column) =>
         TextLeft + (ColumnStart(column) + _columns[column]) * _charWidth + (_columns[column] > 0 ? ColGap * _charWidth / 2 : 0);
 
-    private bool InHeader(Point pos) => ColumnsMode && pos.Y < TopPadding + HeaderHeight;
+    // The scroll strip runs the full height, beside the header too: a press there is for the thumb, not the header.
+    private bool InHeader(Point pos) => ColumnsMode && pos.Y < TopPadding + HeaderHeight && !InMinimap(pos.X);
 
     /// <summary>The column whose right edge is under the pointer in the header, or -1.</summary>
     private int ColumnEdgeAt(Point pos)
@@ -589,17 +595,18 @@ public sealed class LogViewControl : UserControl, ILogViewport
         Refresh(keepFollowing: true);
     }
 
+    /// <summary>The selected lines in view order: the Shift range and every line or range picked with Ctrl+click.</summary>
     public IReadOnlyList<LogLine> GetSelectedLines()
     {
-        if (_doc == null || _caretNumber < 0)
+        var intervals = SelectedIntervals();
+        if (intervals.Count == 0)
             return [];
-        int a = _doc.FindViewIndex(_anchorNumber), c = _doc.FindViewIndex(_caretNumber);
-        if (a < 0 || c < 0)
-            return [];
-        int from = Math.Min(a, c), to = Math.Min(Math.Max(a, c), _count - 1);
-        var result = new List<LogLine>(to - from + 1);
-        for (int i = from; i <= to; i++)
-            result.Add(_doc.View[i]);
+        var result = new List<LogLine>(intervals.Sum(r => r.To - r.From + 1));
+        foreach (var (from, to) in intervals)
+        {
+            for (int i = from; i <= to; i++)
+                result.Add(_doc!.View[i]);
+        }
         return result;
     }
 
@@ -609,20 +616,111 @@ public sealed class LogViewControl : UserControl, ILogViewport
     {
         if (_doc == null || _count == 0)
             return;
+        _picked.Clear();
         _anchorNumber = _doc.View[0].Number;
         _caretNumber = _doc.View[_count - 1].Number;
+        _rangeSelected = true;
         SelectedLine = _doc.View[_count - 1];
         _surface.InvalidateVisual();
     }
 
+    private void ClearSelection()
+    {
+        _picked.Clear();
+        _anchorNumber = _caretNumber = -1;
+        _rangeSelected = false;
+    }
+
+    /// <summary>Moves the caret; <paramref name="extend"/> (Shift) grows the range, else the selection starts over.</summary>
     private void SetCaret(int index, bool extend)
     {
         var line = _doc!.View[index];
+        if (!extend)
+            _picked.Clear();
         _caretNumber = line.Number;
         if (!extend || _anchorNumber < 0)
             _anchorNumber = line.Number;
+        _rangeSelected = true;
         SelectedLine = line;
         _surface.InvalidateVisual();
+    }
+
+    /// <summary>Ctrl+click: adds the line to the selection, or takes it out when it is already selected.</summary>
+    private void TogglePick(int index)
+    {
+        var line = _doc!.View[index];
+        if (_rangeSelected && _caretNumber >= 0)
+            _picked.Add((Math.Min(_anchorNumber, _caretNumber), Math.Max(_anchorNumber, _caretNumber)));
+        bool wasSelected = _picked.Any(r => r.From <= line.Number && line.Number <= r.To);
+        if (wasSelected)
+        {
+            // Split every range around the line, using its neighbours in the view as the new ends.
+            long before = index > 0 ? _doc.View[index - 1].Number : long.MinValue;
+            long after = index + 1 < _doc.View.Count ? _doc.View[index + 1].Number : long.MaxValue;
+            for (int i = _picked.Count - 1; i >= 0; i--)
+            {
+                var (from, to) = _picked[i];
+                if (from > line.Number || line.Number > to)
+                    continue;
+                _picked.RemoveAt(i);
+                if (from <= before)
+                    _picked.Add((from, before));
+                if (after <= to)
+                    _picked.Add((after, to));
+            }
+        }
+        _anchorNumber = _caretNumber = line.Number;
+        _rangeSelected = !wasSelected;
+        SelectedLine = line;
+        _surface.InvalidateVisual();
+    }
+
+    /// <summary>The selection as sorted, merged ranges of view indices.</summary>
+    private List<(int From, int To)> SelectedIntervals()
+    {
+        var result = new List<(int From, int To)>();
+        if (_doc == null || _count == 0)
+            return result;
+
+        void Add(long fromNumber, long toNumber)
+        {
+            int from = _doc.FindViewIndex(fromNumber);
+            int to = _doc.FindViewIndex(toNumber);
+            if (to >= 0 && to < _doc.View.Count && _doc.View[to].Number > toNumber)
+                to--;
+            to = Math.Min(to, _count - 1);
+            if (from >= 0 && from <= to)
+                result.Add((from, to));
+        }
+
+        foreach (var (from, to) in _picked)
+            Add(from, to);
+        if (_rangeSelected && _caretNumber >= 0)
+            Add(Math.Min(_anchorNumber, _caretNumber), Math.Max(_anchorNumber, _caretNumber));
+        if (result.Count < 2)
+            return result;
+
+        result.Sort((a, b) => a.From.CompareTo(b.From));
+        var merged = new List<(int From, int To)> { result[0] };
+        foreach (var (from, to) in result.Skip(1))
+        {
+            var last = merged[^1];
+            if (from <= last.To + 1)
+                merged[^1] = (last.From, Math.Max(last.To, to));
+            else
+                merged.Add((from, to));
+        }
+        return merged;
+    }
+
+    private static bool InIntervals(List<(int From, int To)> intervals, int index)
+    {
+        foreach (var (from, to) in intervals)
+        {
+            if (index >= from && index <= to)
+                return true;
+        }
+        return false;
     }
 
     private void EnsureVisible(int index)
@@ -631,14 +729,6 @@ public sealed class LogViewControl : UserControl, ILogViewport
             SetTop(index, userAction: true);
         else if (_rows.Count > 0 && index > _rows[^1].Index - (_rows[^1].Y + _rows[^1].Height > _surface.ActualHeight ? 1 : 0))
             SetTop(TopForBottom(index), userAction: true);
-    }
-
-    private (int From, int To) SelectionRange()
-    {
-        if (_caretNumber < 0 || _doc == null)
-            return (-1, -2);
-        int a = _doc.FindViewIndex(_anchorNumber), c = _doc.FindViewIndex(_caretNumber);
-        return (Math.Min(a, c), Math.Max(a, c));
     }
 
     // ---------------------------------------------------------------- input
@@ -775,8 +865,17 @@ public sealed class LogViewControl : UserControl, ILogViewport
             return;
         }
 
-        SetCaret(index, extend: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
-        _selectDrag = true;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && !Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            // Ctrl+click picks single lines; Ctrl+drag picks a block more.
+            TogglePick(index);
+            _selectDrag = _rangeSelected;
+        }
+        else
+        {
+            SetCaret(index, extend: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+            _selectDrag = true;
+        }
         _surface.CaptureMouse();
         e.Handled = true;
     }
@@ -859,8 +958,7 @@ public sealed class LogViewControl : UserControl, ILogViewport
             ContextLine = null;
             return;
         }
-        var (from, to) = SelectionRange();
-        if (index < from || index > to)
+        if (!InIntervals(SelectedIntervals(), index))
             SetCaret(index, extend: false);
         ContextLine = _doc.View[index];
     }
@@ -901,7 +999,7 @@ public sealed class LogViewControl : UserControl, ILogViewport
             case Key.C when ctrl: CopySelection(messagesOnly: shift); break;
             case Key.Space when !ctrl: IsPaused = !IsPaused; break;
             case Key.Escape:
-                _anchorNumber = _caretNumber = -1;
+                ClearSelection();
                 SelectedLine = null;
                 _surface.InvalidateVisual();
                 break;
@@ -968,7 +1066,7 @@ public sealed class LogViewControl : UserControl, ILogViewport
         var accentBrush = LogPalette.WithAlpha(accent, 0xFF);
         var highlighter = Highlighter;
         var find = FindMatcher;
-        var (selFrom, selTo) = SelectionRange();
+        var selection = SelectedIntervals();
         long now = Environment.TickCount64;
         bool animating = false;
 
@@ -1003,7 +1101,7 @@ public sealed class LogViewControl : UserControl, ILogViewport
             if (line.IsSeparator)
             {
                 RenderSeparator(dc, p, line, rowRect, textLeft);
-                if (i >= selFrom && i <= selTo)
+                if (InIntervals(selection, i))
                     dc.DrawRectangle(selectionBrush, null, rowRect);
                 y += rowHeight;
                 continue;
@@ -1028,7 +1126,7 @@ public sealed class LogViewControl : UserControl, ILogViewport
                 }
             }
 
-            bool selected = i >= selFrom && i <= selTo;
+            bool selected = InIntervals(selection, i);
             if (selected)
             {
                 dc.DrawRectangle(selectionBrush, null, rowRect);
@@ -1110,6 +1208,8 @@ public sealed class LogViewControl : UserControl, ILogViewport
         {
             // Field colours
             ApplyStyle(ft, winStart, winLength, 0, line.TimeLength, p.TextDim, false);
+            if (StartsWithDate(line))
+                ApplyStyle(ft, winStart, winLength, 0, 10, p.DateText, false);
             ApplyStyle(ft, winStart, winLength, line.LevelStart, line.LevelLength, p.LevelBrush(line.Level), true);
             if (line.ThreadLength > 0)
                 ApplyStyle(ft, winStart, winLength, line.ThreadStart - 1, line.ThreadLength + 2, p.ThreadBrush(line.ThreadSpan), false);
@@ -1139,7 +1239,11 @@ public sealed class LogViewControl : UserControl, ILogViewport
             string time = timeWidth >= line.TimeLength || line.TimeLength < 19
                 ? line.TimeText
                 : line.Raw.Substring(11, Math.Min(timeWidth, line.TimeLength - 11));
-            DrawCell(dc, time, ruleFg ?? p.TextDim, x, y, timeWidth);
+            var timeText = MakeText(Fit(time, timeWidth), ruleFg ?? p.TextDim);
+            timeText.LineHeight = _lineHeight;
+            if (ruleFg == null && time.Length == line.TimeLength && StartsWithDate(line))
+                timeText.SetForegroundBrush(p.DateText, 0, Math.Min(10, Fit(time, timeWidth).Length));
+            dc.DrawText(timeText, new Point(x, y));
 
             double lx = x + ColumnStart(ColLevel) * cw;
             if (line.Level != LogLevel.None)
@@ -1211,6 +1315,10 @@ public sealed class LogViewControl : UserControl, ILogViewport
         ft.LineHeight = _lineHeight;
         dc.DrawText(ft, new Point(x, y));
     }
+
+    /// <summary>True when the timestamp starts with a yyyy-MM-dd date.</summary>
+    private static bool StartsWithDate(LogLine line) =>
+        line.TimeLength >= 19 && line.Raw.Length >= 10 && line.Raw[4] == '-' && line.Raw[7] == '-';
 
     private static string Fit(string text, int width) =>
         width <= 0 ? "" : text.Length <= width ? text : width == 1 ? "…" : text[..(width - 1)] + "…";

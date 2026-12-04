@@ -3,7 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  Title="Settings" Width="720" Height="760" MinHeight="420"
-                 ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round"
+                 ExtendsContentIntoTitleBar="True" WindowBackdropType="None" WindowCornerPreference="Round"
                  WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResize">
     <ui:FluentWindow.Resources>
         <Style x:Key="SettingTitle" TargetType="TextBlock">

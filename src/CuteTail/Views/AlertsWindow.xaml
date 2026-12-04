@@ -4,7 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:local="clr-namespace:CuteTail.Views"
                  Title="Alerts" Width="980" Height="560" MinWidth="760" MinHeight="360"
-                 ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round"
+                 ExtendsContentIntoTitleBar="True" WindowBackdropType="None" WindowCornerPreference="Round"
                  WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel>
         <ui:TitleBar DockPanel.Dock="Top" Title="Alerts" ShowMinimize="False" />

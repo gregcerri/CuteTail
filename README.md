@@ -28,7 +28,7 @@ so the logger can keep writing and rotating them while you read.
 - **Pause (Space)** freezes the view while new lines are still collected ("+N new lines"). Scrolling up stops following; **End** or **Latest** follows again.
 - **Find (Ctrl+F)**: matches are highlighted in the text and on the overview strip. F3 / Shift+F3 jump between them.
 - **Bookmarks**: Ctrl+F2 adds one, F2 / Shift+F2 jump. You can also click in the left margin.
-- **Raw view** colours each field: time, level, thread (one colour per thread), source, function. **Columns view (Ctrl+T)** shows the same fields in aligned columns.
+- **Raw view** colours each field: time, level, thread (one colour per thread), source, function. **Columns view (Ctrl+T)**, the default, shows the same fields in aligned columns.
   - Drag the edge between two column headers to resize; double-click an edge to reset that column; right-click the header to reset all.
   - Thread and Source can be narrowed to nothing to hide them. A Time column wide enough also shows the date.
   - Widths are saved and shared by all tabs.
@@ -45,13 +45,13 @@ so the logger can keep writing and rotating them while you read.
 - **Message groups (Ctrl+Shift+G)**: a side panel that counts similar messages; numbers are ignored, so "Retries = 7" and "Retries = 12" are one group.
   - Groups are sorted by frequency, with an optional "only warnings and errors" switch.
   - Double-click a group to find its lines. Right-click it to show only those lines or hide them.
-- **Go to time (Ctrl+G)**: jump to `HH:mm`, `HH:mm:ss` or `yyyy-MM-dd HH:mm:ss`.
+- **Go to time (Ctrl+G)**: jump to `HH:mm`, `HH:mm:ss`, `yyyy-MM-dd HH:mm:ss`, or a time before the last line (`-5m`, `-1h30m`); quick buttons for start, −1 h … −1 min and end.
 - **Alerts** (bell button): when a new line matches a text/regex and/or a level, you get a Windows notification and/or a sound, even if the tab is in the background.
   - Each alert fires at most once every 30 s per tab; the lines in between are counted.
   - Clicking the notification jumps to the line.
   - The tray icon has "Mute alerts".
 - Activity sparkline (lines/s), badges with new errors on background tabs, and line details (Ctrl+D).
-- **Copy**: select lines (click, then Shift+click or drag) and right-click → Copy *n* lines (Ctrl+C) or Copy *n* messages only (Ctrl+Shift+C), which leaves out time, level, thread and source. Export writes the shown lines or the selection to a file.
+- **Copy**: select lines (click, then Shift+click or drag; Ctrl+click adds or removes single lines) and right-click → Copy *n* lines (Ctrl+C) or Copy *n* messages only (Ctrl+Shift+C), which leaves out time, level, thread and source. Export writes the shown lines or the selection to a file.
 - **SSH terminal**, built into the bottom of the window. Open it from the SSH button in the toolbar or on a device card (or right-click a card); Ctrl+Shift+T shows or hides the panel.
   - It is offered for device folders whose name ends with an IPv4 address: that address is the host.
   - Each device opens in its own session tab, with a status dot, Reconnect and close. Drag the panel's top edge to resize it.
@@ -91,6 +91,7 @@ so the logger can keep writing and rotating them while you read.
 | Ctrl+Shift+F | Show / hide the filters |
 | Ctrl+C / Ctrl+Shift+C | Copy selected lines / only their messages |
 | Ctrl+A | Select all |
+| Ctrl+click | Add a line to the selection, or take it out |
 | Ctrl + wheel, Ctrl+Plus/Minus/0 | Zoom |
 
 ## Settings

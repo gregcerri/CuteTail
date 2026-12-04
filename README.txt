@@ -41,5 +41,6 @@ Delete the folder. If you like, delete %AppData%\CuteTail too.
 Main shortcuts: Ctrl+F find, Ctrl+G go to time, Ctrl+L clear screen,
 F5 reload, F11 focus mode, Ctrl+Shift+G message groups,
 Ctrl+C copies the selected lines, Ctrl+Shift+C only their messages (also on right-click).
+Ctrl+click adds single lines to the selection, Shift+click a whole range.
 
 License: MIT (see LICENSE.txt). Project page: https://github.com/gregcerri/CuteTail

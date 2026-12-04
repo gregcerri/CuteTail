@@ -6,9 +6,11 @@ cd /d "%~dp0"
 dotnet test tests\CuteTail.Tests || goto :error
 
 if exist dist\CuteTail\CuteTail.exe del /q dist\CuteTail\CuteTail.exe
+rem Start-up speed: the exe is not compressed (unpacking it took about half a second at every start; the zip
+rem compresses it anyway) and the code is precompiled (ReadyToRun), so little is left to compile at start.
 dotnet publish src\CuteTail -c Release -r win-x64 --self-contained true ^
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true ^
-  -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist\CuteTail || goto :error
+  -p:EnableCompressionInSingleFile=false -p:PublishReadyToRun=true -p:DebugType=none -o dist\CuteTail || goto :error
 rem The terminal control package ships debug symbols that are not needed to run.
 del /q dist\CuteTail\*.pdb 2>nul
 copy /y LEGGIMI.txt dist\CuteTail\ >nul

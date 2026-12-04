@@ -63,7 +63,9 @@ public sealed class AppSettings
 
     /// <summary>Height of the terminal panel at the bottom of the window.</summary>
     public double TerminalHeight { get; set; } = 280;
-    public bool ColumnsMode { get; set; }
+
+    /// <summary>Columns view (aligned time, level, thread, source) instead of the raw lines: on at first start.</summary>
+    public bool ColumnsMode { get; set; } = true;
 
     /// <summary>Widths (characters) of the Time, Level, Thread and Source columns.</summary>
     public string ColumnWidths { get; set; } = "15,5,9,34";

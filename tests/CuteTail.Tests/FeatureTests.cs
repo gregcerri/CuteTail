@@ -69,6 +69,26 @@ public class FeatureTests
     }
 
     [Fact]
+    public void RelativeTimesCountBackFromTheLastLine()
+    {
+        var first = new DateTime(2026, 10, 25, 22, 0, 0);
+        var last = new DateTime(2026, 10, 26, 10, 0, 0);
+
+        Assert.True(TimeText.TryResolve("-5m", first, last, out var t1));
+        Assert.Equal(new DateTime(2026, 10, 26, 9, 55, 0), t1);
+        Assert.True(TimeText.TryResolve("-1h30m", first, last, out var t2));
+        Assert.Equal(new DateTime(2026, 10, 26, 8, 30, 0), t2);
+        Assert.True(TimeText.TryResolve(" - 45s ", first, last, out var t3));
+        Assert.Equal(new DateTime(2026, 10, 26, 9, 59, 15), t3);
+        Assert.True(TimeText.TryResolve("-10min", first, last, out var t4));
+        Assert.Equal(new DateTime(2026, 10, 26, 9, 50, 0), t4);
+
+        Assert.False(TimeText.TryParseAgo("-", out _));
+        Assert.False(TimeText.TryParseAgo("5m", out _));
+        Assert.False(TimeText.TryParseAgo("-5x", out _));
+    }
+
+    [Fact]
     public void FindsFirstLineAtOrAfter()
     {
         var lines = new[]

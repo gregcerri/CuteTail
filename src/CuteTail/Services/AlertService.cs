@@ -14,13 +14,20 @@ public sealed class AlertService : IDisposable
 {
     private static readonly TimeSpan QuietPeriod = TimeSpan.FromSeconds(30);
 
-    private readonly Forms.NotifyIcon _tray;
+    private Forms.NotifyIcon? _tray;
+    private Forms.ToolStripMenuItem? _muteItem;
     private readonly Dictionary<(AlertRule Rule, LogTabViewModel Tab), (DateTime Last, int Suppressed)> _recent = [];
     private AlertMatcher _matcher = AlertMatcher.Empty;
     private (LogTabViewModel Tab, LogLine Line)? _lastAlert;
 
-    public AlertService()
+    /// <summary>
+    /// Puts the tray icon up. Called once the window shows: loading Windows Forms for it takes a noticeable
+    /// part of the start-up, and nothing needs the icon before then.
+    /// </summary>
+    public void Start()
     {
+        if (_tray != null)
+            return;
         _tray = new Forms.NotifyIcon
         {
             Text = "CuteTail",
@@ -31,14 +38,12 @@ public sealed class AlertService : IDisposable
         _tray.DoubleClick += (_, _) => ShowWindow();
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Show CuteTail", null, (_, _) => ShowWindow());
-        _muteItem = new Forms.ToolStripMenuItem("Mute alerts", null, (_, _) => Muted = !Muted);
+        _muteItem = new Forms.ToolStripMenuItem("Mute alerts", null, (_, _) => Muted = !Muted) { Checked = _muted };
         menu.Items.Add(_muteItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Application.Current.MainWindow?.Close());
         _tray.ContextMenuStrip = menu;
     }
-
-    private readonly Forms.ToolStripMenuItem _muteItem;
 
     /// <summary>The user clicked a notification: show this line.</summary>
     public event Action<LogTabViewModel, LogLine>? AlertOpened;
@@ -55,7 +60,8 @@ public sealed class AlertService : IDisposable
             if (_muted == value)
                 return;
             _muted = value;
-            _muteItem.Checked = value;
+            if (_muteItem != null)
+                _muteItem.Checked = value;
             MutedChanged?.Invoke(value);
         }
     }
@@ -103,15 +109,19 @@ public sealed class AlertService : IDisposable
         if (rule.ShowNotification)
         {
             var icon = line.Level >= LogLevel.Error ? Forms.ToolTipIcon.Error : line.Level == LogLevel.Warning ? Forms.ToolTipIcon.Warning : Forms.ToolTipIcon.Info;
-            _tray.ShowBalloonTip(8000, $"{where} · {rule.Describe()}", message, icon);
+            Start();
+            _tray!.ShowBalloonTip(8000, $"{where} · {rule.Describe()}", message, icon);
         }
         if (rule.PlaySound)
             (line.Level >= LogLevel.Error ? SystemSounds.Hand : SystemSounds.Exclamation).Play();
     }
 
     /// <summary>Shows a sample notification, so the user sees what an alert looks like.</summary>
-    public void Test() =>
-        _tray.ShowBalloonTip(5000, "CuteTail · test", "Alerts work: matching lines will appear like this.", Forms.ToolTipIcon.Info);
+    public void Test()
+    {
+        Start();
+        _tray!.ShowBalloonTip(5000, "CuteTail · test", "Alerts work: matching lines will appear like this.", Forms.ToolTipIcon.Info);
+    }
 
     private void OpenLastAlert()
     {
@@ -139,6 +149,8 @@ public sealed class AlertService : IDisposable
 
     public void Dispose()
     {
+        if (_tray == null)
+            return;
         _tray.Visible = false;
         _tray.Dispose();
     }

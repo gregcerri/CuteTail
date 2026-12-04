@@ -40,5 +40,6 @@ Cancella la cartella. Se vuoi, cancella anche %AppData%\CuteTail.
 Scorciatoie principali: Ctrl+F cerca, Ctrl+G vai a orario, Ctrl+L pulisci schermo,
 F5 ricarica, F11 modalita' focus, Ctrl+Shift+G gruppi di messaggi,
 Ctrl+C copia le righe selezionate, Ctrl+Shift+C solo i loro messaggi (anche col tasto destro).
+Ctrl+clic aggiunge singole righe alla selezione, Shift+clic un intervallo.
 
 Licenza: MIT (vedi LICENSE.txt). Pagina del progetto: https://github.com/gregcerri/CuteTail

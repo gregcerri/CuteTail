@@ -1071,8 +1071,8 @@ public sealed partial class LogTabViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- go to time
 
-    /// <summary>Jumps to the first shown line at or after the time typed; returns a message when it cannot.</summary>
-    public string? GoToTime(string text)
+    /// <summary>The times of the first and last shown lines that have one.</summary>
+    public (DateTime? First, DateTime? Last) TimeRange()
     {
         var view = Document.View;
         DateTime? first = null, last = null;
@@ -1080,8 +1080,32 @@ public sealed partial class LogTabViewModel : ObservableObject, IDisposable
             first = view[i].Timestamp;
         for (int i = view.Count - 1; i >= 0 && last == null; i--)
             last = view[i].Timestamp;
+        return (first, last);
+    }
+
+    /// <summary>
+    /// Jumps to the first shown line at or after the time typed ("start" and "end" go to the ends);
+    /// returns a message when it cannot.
+    /// </summary>
+    public string? GoToTime(string text)
+    {
+        var view = Document.View;
+        text = text.Trim();
+        if (text.Equals("start", StringComparison.OrdinalIgnoreCase))
+        {
+            IsPaused = false;
+            Viewport?.ScrollToIndex(0, select: true);
+            return null;
+        }
+        if (text.Equals("end", StringComparison.OrdinalIgnoreCase))
+        {
+            IsPaused = false;
+            Viewport?.ScrollToEnd();
+            return null;
+        }
+        var (first, last) = TimeRange();
         if (!TimeText.TryResolve(text, first, last, out var target))
-            return $"\"{text}\" is not a time. Use HH:mm, HH:mm:ss or yyyy-MM-dd HH:mm:ss";
+            return $"\"{text}\" is not a time. Use HH:mm, HH:mm:ss, yyyy-MM-dd HH:mm:ss or -5m";
         if (first == null)
             return "No lines with a time to jump to";
 

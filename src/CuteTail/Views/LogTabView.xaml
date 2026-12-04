@@ -18,44 +18,7 @@
         </Grid.RowDefinitions>
 
         <!-- ============================== Filter card ============================== -->
-        <!-- Filters hidden but active: a slim reminder -->
-        <Border Padding="10,4" Margin="0,0,0,6" CornerRadius="8" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <MultiDataTrigger>
-                            <MultiDataTrigger.Conditions>
-                                <Condition Binding="{Binding DataContext.FilterBarVisible, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
-                                <Condition Binding="{Binding IsFilterActive}" Value="True" />
-                            </MultiDataTrigger.Conditions>
-                            <Setter Property="Visibility" Value="Visible" />
-                        </MultiDataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <DockPanel>
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                    <Button Style="{StaticResource ToolButton}" Height="26" Padding="8,0" ToolTip="Show the filters (Ctrl+Shift+F)"
-                            Command="{Binding DataContext.ToggleFilterBarCommand, RelativeSource={RelativeSource AncestorType=Window}}">
-                        <TextBlock Text="Show filters" FontSize="12" />
-                    </Button>
-                    <Button Style="{StaticResource ToolButton}" Height="26" Padding="8,0" Command="{Binding ClearFilterCommand}" ToolTip="Clear all filters">
-                        <TextBlock Text="Clear" FontSize="12" />
-                    </Button>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:SymbolIcon Symbol="Filter24" FontSize="14" Foreground="{DynamicResource Log.Accent}" Margin="0,0,8,0" />
-                    <TextBlock FontSize="12" VerticalAlignment="Center">
-                        <Run Text="Filter active · showing" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <Run Text="{Binding ShownLines, Mode=OneWay, StringFormat=N0}" FontWeight="SemiBold" />
-                        <Run Text="of" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <Run Text="{Binding TotalLines, Mode=OneWay, StringFormat=N0}" />
-                    </TextBlock>
-                </StackPanel>
-            </DockPanel>
-        </Border>
-
+        <!-- (Filters hidden but on: the reminder sits beside the tabs, or in the title bar in focus mode.) -->
         <Border Style="{StaticResource Card}" Padding="10,9,10,8" Margin="0,0,0,8"
                 Visibility="{Binding DataContext.FilterBarVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
             <StackPanel>

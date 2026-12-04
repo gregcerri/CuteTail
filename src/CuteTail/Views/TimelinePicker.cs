@@ -76,7 +76,7 @@ public static class TimelinePicker
             ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ExtendsContentIntoTitleBar = true,
-            WindowBackdropType = WindowBackdropType.Mica,
+            WindowBackdropType = WindowBackdropType.None,
             Content = root,
             ShowInTaskbar = false,
         };

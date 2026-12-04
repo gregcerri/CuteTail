@@ -93,7 +93,7 @@
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,2,0,0">
                                             <Border CornerRadius="7" Padding="6,1" Margin="0,0,6,0" Background="{DynamicResource Log.Accent}"
                                                     Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}" ToolTip="Open in a tab">
-                                                <TextBlock Text="open" FontSize="10" FontWeight="SemiBold" Foreground="White" />
+                                                <TextBlock Text="open" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Log.OnAccent}" />
                                             </Border>
                                             <Ellipse x:Name="LiveDot" Width="9" Height="9" Fill="{DynamicResource TextFillColorDisabledBrush}" VerticalAlignment="Center"
                                                      ToolTip="Live when written in the last 30 seconds" />
