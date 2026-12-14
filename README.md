@@ -117,7 +117,7 @@ Settings are stored in `%AppData%\CuteTail\settings.json`. Set the `CUTETAIL_SET
 
 ## Releases and how to check a download
 
-From version 1.2.2 on, releases are built by GitHub Actions on GitHub's servers, from the tagged commit
+From version 1.2.3 on, releases are built by GitHub Actions on GitHub's servers, from the tagged commit
 ([release workflow](.github/workflows/release.yml)), not on a developer's PC. The build log of each release is public
 on the Actions tab.
 

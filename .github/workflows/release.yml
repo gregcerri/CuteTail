@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag such as v1.2.2 builds the release on GitHub's servers, from that commit: tests, publish, zip.
+# Pushing a tag such as v1.2.4 builds the release on GitHub's servers, from that commit: tests, publish, zip.
 # It then attests where the zip and the exe come from, so anyone can check a download with
 #   gh attestation verify CuteTail-win-x64.zip --repo gregcerri/CuteTail
 # and publishes the GitHub release, with the tag's message as release notes (git tag -a vX.Y.Z -F notes.md).
