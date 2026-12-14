@@ -11,7 +11,8 @@ so the logger can keep writing and rotating them while you read.
 
 ## Run
 
-- **For other PCs:** copy `dist\CuteTail` (or `dist\CuteTail-win-x64.zip`) and run `CuteTail.exe`. It is self-contained: .NET is inside the exe, so nothing needs to be installed. Run `build-dist.cmd` to rebuild it (tests, publish, zip).
+- **Download:** get `CuteTail-win-x64.zip` from the [releases](https://github.com/gregcerri/CuteTail/releases), unzip it and run `CuteTail.exe`. It is self-contained: .NET is inside the exe, so nothing needs to be installed. See [how to check a download](#releases-and-how-to-check-a-download), or [build it yourself](#build-it-yourself).
+- **For other PCs:** copy `dist\CuteTail` (or `dist\CuteTail-win-x64.zip`) and run `CuteTail.exe`. Run `build-dist.cmd` to rebuild it (tests, publish, zip).
 - `publish\CuteTail.exe` is smaller but needs the .NET 10 Desktop Runtime installed.
 - From source: `dotnet run --project src/CuteTail`.
 - Command line: `CuteTail.exe <file> [<file> …]` opens those files in tabs.
@@ -114,7 +115,36 @@ Settings are stored in `%AppData%\CuteTail\settings.json`. Set the `CUTETAIL_SET
 - `tools/LogSimulator.ps1`: writes sample lines and rotates the file, to try the viewer. Run it with `powershell -ExecutionPolicy Bypass -File tools\LogSimulator.ps1`.
 - `tools/make_icon.py`: builds `app.ico` and `app.png` from `tools/icon-source/icon.png` (needs Pillow).
 
-## Publish
+## Releases and how to check a download
+
+From version 1.2.2 on, releases are built by GitHub Actions on GitHub's servers, from the tagged commit
+([release workflow](.github/workflows/release.yml)), not on a developer's PC. The build log of each release is public
+on the Actions tab.
+
+Each release zip and the `CuteTail.exe` inside it carry a signed build-provenance attestation. To check that a file
+was built by this repository's workflow, install the [GitHub CLI](https://cli.github.com/) and run:
+
+```powershell
+gh attestation verify CuteTail-win-x64.zip --repo gregcerri/CuteTail
+gh attestation verify CuteTail.exe --repo gregcerri/CuteTail
+```
+
+The in-app updater also checks the SHA-256 of the download against the one GitHub records for the release.
+
+## Build it yourself
+
+You need Windows and the [.NET SDK](https://dotnet.microsoft.com/download) 10 or later (the releases use 11).
+
+```powershell
+git clone https://github.com/gregcerri/CuteTail.git
+cd CuteTail
+dotnet test tests/CuteTail.Tests
+.\build-dist.cmd
+```
+
+`build-dist.cmd` runs the tests and builds the same package as a release: `dist\CuteTail\CuteTail.exe`
+(self-contained) and `dist\CuteTail-win-x64.zip`.
+For a small exe that needs the .NET 10 Desktop Runtime installed:
 
 ```powershell
 dotnet publish src/CuteTail -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o publish

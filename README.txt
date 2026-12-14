@@ -35,6 +35,12 @@ The app tells you when a new version is out: click "Update now" and it updates a
 with the new version by hand. Settings are kept either way.
 New versions: https://github.com/gregcerri/CuteTail/releases
 
+CHECK THE DOWNLOAD
+Releases are built by GitHub Actions from the public source code, not on a private PC.
+To check that the zip or the exe really come from there (needs the GitHub CLI, https://cli.github.com):
+  gh attestation verify CuteTail-win-x64.zip --repo gregcerri/CuteTail
+You can also build it yourself: see the README on the project page.
+
 UNINSTALL
 Delete the folder. If you like, delete %AppData%\CuteTail too.
 

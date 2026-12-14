@@ -1,0 +1,98 @@
+name: Release
+
+# Pushing a tag such as v1.2.2 builds the release on GitHub's servers, from that commit: tests, publish, zip.
+# It then attests where the zip and the exe come from, so anyone can check a download with
+#   gh attestation verify CuteTail-win-x64.zip --repo gregcerri/CuteTail
+# and publishes the GitHub release, with the tag's message as release notes (git tag -a vX.Y.Z -F notes.md).
+#
+# Run by hand (Actions > Release > Run workflow), it only builds and tests and keeps the zip as a workflow
+# artifact: nothing is published and nothing is attested.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write      # create the release
+      id-token: write      # sign the attestation
+      attestations: write  # store the attestation
+    env:
+      IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The same SDK line as on the development PC, so the exe is built the same way.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Check that the tag matches the app version
+        if: env.IS_TAG == 'true'
+        shell: pwsh
+        run: |
+          $tag = '${{ github.ref_name }}'
+          [xml]$project = Get-Content src/CuteTail/CuteTail.csproj
+          $version = @($project.Project.PropertyGroup.Version | Where-Object { $_ })[0]
+          if ("v$version" -ne $tag) { throw "Tag $tag does not match <Version>$version</Version> in src/CuteTail/CuteTail.csproj" }
+
+      - name: Test
+        run: dotnet test tests/CuteTail.Tests -c Release
+
+      # Same options as build-dist.cmd: one self-contained exe, not compressed, precompiled (ReadyToRun).
+      - name: Publish
+        run: >-
+          dotnet publish src/CuteTail -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=false -p:PublishReadyToRun=true
+          -p:DebugType=none -p:ContinuousIntegrationBuild=true
+          -o dist/CuteTail
+
+      # Same layout as build-dist.cmd: a CuteTail folder with the exe and the text files.
+      - name: Package
+        shell: pwsh
+        run: |
+          Remove-Item dist/CuteTail/*.pdb -ErrorAction SilentlyContinue
+          Copy-Item LEGGIMI.txt, README.txt, THIRD-PARTY-NOTICES.md dist/CuteTail/
+          Copy-Item LICENSE dist/CuteTail/LICENSE.txt
+          Compress-Archive -Path dist/CuteTail -DestinationPath dist/CuteTail-win-x64.zip
+          Get-FileHash dist/CuteTail-win-x64.zip, dist/CuteTail/CuteTail.exe -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" }
+
+      - name: Attest the zip and the exe
+        if: env.IS_TAG == 'true'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            dist/CuteTail-win-x64.zip
+            dist/CuteTail/CuteTail.exe
+
+      - name: Publish the release
+        if: env.IS_TAG == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # The checkout has the commit, not the annotated tag: fetch it to read its message.
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          git tag -l --format='%(contents)' "$TAG" > notes.md
+          gh release create "$TAG" dist/CuteTail-win-x64.zip --verify-tag \
+            --title "CuteTail ${TAG#v}" --notes-file notes.md
+
+      - name: Keep the zip (run by hand)
+        if: env.IS_TAG != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: CuteTail-win-x64
+          path: dist/CuteTail-win-x64.zip
+          retention-days: 7

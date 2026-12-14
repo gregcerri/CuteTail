@@ -1,5 +1,6 @@
 @echo off
 rem Builds dist\CuteTail (a self-contained exe that needs no .NET on the target PC) and dist\CuteTail-win-x64.zip.
+rem Published releases are built by .github\workflows\release.yml instead: keep the publish options of the two the same.
 setlocal
 cd /d "%~dp0"
 

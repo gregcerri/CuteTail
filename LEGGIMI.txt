@@ -34,6 +34,12 @@ L'app avvisa quando esce una versione nuova: clic su "Update now" e si aggiorna 
 a mano CuteTail.exe con la versione nuova. Le impostazioni restano in entrambi i casi.
 Nuove versioni: https://github.com/gregcerri/CuteTail/releases
 
+VERIFICARE IL DOWNLOAD
+Le release sono compilate da GitHub Actions a partire dai sorgenti pubblici, non su un PC privato.
+Per controllare che lo zip o l'exe vengano davvero da lì (serve GitHub CLI, https://cli.github.com):
+  gh attestation verify CuteTail-win-x64.zip --repo gregcerri/CuteTail
+Chi preferisce puo' anche compilarlo da se': istruzioni nel README del progetto.
+
 DISINSTALLARE
 Cancella la cartella. Se vuoi, cancella anche %AppData%\CuteTail.
 
