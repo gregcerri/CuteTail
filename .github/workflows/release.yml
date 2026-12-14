@@ -31,14 +31,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The exact SDK in global.json, not the newest one on the runner: the SDK decides which .NET runtime goes into
-      # the exe (11.0.101 -> 10.0.15). Before 1.2.3 the in-app updater could only switch to an exe with the same
-      # runtime inside (see UpdateService.FinishAndRestart). Raise global.json only once users have moved past 1.2.2.
+      # The SDK puts the latest .NET 10 runtime it knows into the exe, security fixes included.
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: '11.0.x'
 
-      - name: Show the SDK and runtime used
+      - name: Show the SDK used
         run: dotnet --version
 
       - name: Check that the tag matches the app version
