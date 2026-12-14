@@ -15,6 +15,10 @@ public static class WhatsNew
     /// <summary>Newest first.</summary>
     public static IReadOnlyList<WhatsNewEntry> Entries { get; } =
     [
+        new(new Version(1, 2, 2),
+        [
+            "Releases are now built by GitHub from the public source code, and each download can be verified. See the project page.",
+        ]),
         new(new Version(1, 2, 1),
         [
             "After an update, this card shows what changed. You can open it again from Settings → About.",
