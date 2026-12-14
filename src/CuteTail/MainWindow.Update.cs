@@ -109,19 +109,11 @@ public partial class MainWindow
             UpdatePanel.Visibility = Visibility.Collapsed;
     }
 
-    /// <summary>After an update the window has closed and saved the session: start the new exe.</summary>
+    /// <summary>After an update the window has closed and saved the session: swap in the new exe and start it.</summary>
     private void OnClosedRestart(object? sender, EventArgs e)
     {
-        if (!_restartAfterClose)
-            return;
-        try
-        {
-            UpdateService.Restart();
-        }
-        catch (Win32Exception)
-        {
-            // The new exe is in place; it runs at the next start.
-        }
+        if (_restartAfterClose)
+            UpdateService.FinishAndRestart();
     }
 
     public static void OpenUrl(string url)

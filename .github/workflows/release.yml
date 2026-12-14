@@ -31,10 +31,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The same SDK line as on the development PC, so the exe is built the same way.
+      # An exact SDK version, not "latest": it decides which .NET runtime goes into the exe (11.0.101 -> 10.0.15).
+      # Before 1.2.3 the in-app updater could only switch to an exe with the same runtime inside (see
+      # UpdateService.FinishAndRestart). Raise this only once users have moved past 1.2.2.
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '11.0.x'
+          dotnet-version: '11.0.101'
 
       - name: Check that the tag matches the app version
         if: env.IS_TAG == 'true'

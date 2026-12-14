@@ -9,8 +9,9 @@ using CuteTail.Core;
 namespace CuteTail.Services;
 
 /// <summary>
-/// Looks for a newer release on GitHub and installs it: the release zip is downloaded, its exe replaces this one
-/// (a running exe can be renamed, though not overwritten) and the app restarts. Settings are not touched.
+/// Looks for a newer release on GitHub and installs it: the release zip is downloaded and its exe is put next to this
+/// one (CuteTail.exe.new). When the app has saved its session and closed, <see cref="FinishAndRestart"/> swaps the two
+/// (a running exe can be renamed, though not overwritten) and starts the new one. Settings are not touched.
 /// </summary>
 public static class UpdateService
 {
@@ -75,7 +76,10 @@ public static class UpdateService
         }
     }
 
-    /// <summary>Downloads the release and puts its exe in place of this one. The new version runs at the next start.</summary>
+    /// <summary>
+    /// Downloads the release, checks it and puts its exe next to this one as CuteTail.exe.new.
+    /// This exe stays in place until <see cref="FinishAndRestart"/>.
+    /// </summary>
     public static async Task InstallAsync(ReleaseInfo release, IProgress<double> progress, CancellationToken cancel)
     {
         string exe = ExePath;
@@ -126,18 +130,6 @@ public static class UpdateService
             }
             if (!File.Exists(newExe))
                 throw new InvalidDataException("The download does not contain CuteTail.exe.");
-
-            string old = exe + ".old";
-            File.Move(exe, old, overwrite: true);
-            try
-            {
-                File.Move(newExe, exe);
-            }
-            catch
-            {
-                File.Move(old, exe);
-                throw;
-            }
         }
         finally
         {
@@ -162,8 +154,54 @@ public static class UpdateService
         }
     }
 
-    /// <summary>Starts the (new) exe; called once this instance has saved its session.</summary>
-    public static void Restart() => Process.Start(new ProcessStartInfo(ExePath) { UseShellExecute = false });
+    /// <summary>
+    /// Puts the downloaded exe in place of this one, starts it and ends this process. Called last, once the session is
+    /// saved and the window closed.
+    /// The order matters: a single-file app reads some of its .NET libraries from its own exe only when they are first
+    /// needed. Once the new exe is in place, a library read from it would not match this version (.NET then stops the
+    /// process), so after the swap this instance only starts the new one and exits.
+    /// If the swap fails, the old exe stays and nothing changes.
+    /// </summary>
+    public static void FinishAndRestart()
+    {
+        string exe = ExePath;
+        string newExe = exe + ".new";
+        string old = exe + ".old";
+        if (exe.Length == 0 || !File.Exists(newExe))
+            return;
+
+        // Load what starting a process needs while the old exe is still in place.
+        using (Process.GetCurrentProcess())
+        {
+        }
+        var start = new ProcessStartInfo(exe) { UseShellExecute = false };
+        try
+        {
+            File.Move(exe, old, overwrite: true);
+        }
+        catch (Exception)
+        {
+            return;
+        }
+        try
+        {
+            File.Move(newExe, exe);
+        }
+        catch (Exception)
+        {
+            File.Move(old, exe);
+            return;
+        }
+        try
+        {
+            Process.Start(start)?.Dispose();
+        }
+        catch (Exception)
+        {
+            // The new exe is in place; it runs at the next start.
+        }
+        Environment.Exit(0);
+    }
 
     /// <summary>Removes what an earlier update left behind (the old exe could not be deleted while it ran).</summary>
     public static void CleanUp()
