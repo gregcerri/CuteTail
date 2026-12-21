@@ -75,6 +75,9 @@ public sealed class AppSettings
     public bool AlwaysOnTop { get; set; }
     public bool RestoreSession { get; set; } = true;
 
+    /// <summary>Ping the devices (folders named after an address) to show whether each one is reachable.</summary>
+    public bool PingDevices { get; set; } = true;
+
     /// <summary>Ask GitHub, at most once a day, whether a newer version is out.</summary>
     public bool CheckForUpdates { get; set; } = true;
     public DateTime LastUpdateCheck { get; set; }

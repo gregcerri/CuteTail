@@ -26,6 +26,7 @@ public sealed partial class MainViewModel : ObservableObject
         _sshEnabled = settings.SshEnabled;
         Browser = new BrowserViewModel(settings.LogRoot, (path, series) => Open(path, series))
         {
+            PingEnabled = settings.PingDevices,
             OpenPaths = () => Tabs.SelectMany(t => t.Paths),
             LastUsed = folder => settings.DeviceLastUsed.TryGetValue(folder, out var used) ? used : null,
             OpenSshFolder = folder => OpenSshCommand.Execute(folder),
@@ -529,6 +530,7 @@ public sealed partial class MainViewModel : ObservableObject
         Alerts.SetRules(Settings.AlertRules);
         if (Browser.Root != Settings.LogRoot)
             Browser.Root = Settings.LogRoot;
+        Browser.PingEnabled = Settings.PingDevices;
         LogFontFamily = Settings.FontFamily;
         FadeIn = Settings.FadeInNewLines;
         LineSpacing = Settings.RowSpacing;

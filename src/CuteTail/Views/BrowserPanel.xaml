@@ -77,9 +77,16 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
-                                            <ui:SymbolIcon x:Name="DeviceIcon" Symbol="Desktop24" FontSize="20" Foreground="{DynamicResource Log.Accent}" />
-                                        </Border>
+                                        <Grid>
+                                            <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                                                <ui:SymbolIcon x:Name="DeviceIcon" Symbol="Desktop24" FontSize="20" Foreground="{DynamicResource Log.Accent}" />
+                                            </Border>
+                                            <!-- Answers ping: green yes, red no, grey not known yet -->
+                                            <Ellipse x:Name="PingLed" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-3,-3"
+                                                     StrokeThickness="2" Stroke="{Binding Background, ElementName=CardBorder}"
+                                                     Fill="{DynamicResource TextFillColorDisabledBrush}" ToolTip="{Binding ReachText}"
+                                                     Visibility="{Binding PingShown, Converter={StaticResource BoolToVis}}" />
+                                        </Grid>
                                         <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Style="{StaticResource Caption}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0">
@@ -96,7 +103,7 @@
                                                 <TextBlock Text="open" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Log.OnAccent}" />
                                             </Border>
                                             <Ellipse x:Name="LiveDot" Width="9" Height="9" Fill="{DynamicResource TextFillColorDisabledBrush}" VerticalAlignment="Center"
-                                                     ToolTip="Live when written in the last 30 seconds" />
+                                                     ToolTip="The log is live: written in the last 30 seconds" />
                                         </StackPanel>
                                     </Grid>
 
@@ -158,6 +165,12 @@
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsLive}" Value="True">
                                     <Setter TargetName="LiveDot" Property="Fill" Value="{DynamicResource Log.Live}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsReachable}" Value="True">
+                                    <Setter TargetName="PingLed" Property="Fill" Value="{DynamicResource Log.Live}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsReachable}" Value="False">
+                                    <Setter TargetName="PingLed" Property="Fill" Value="{DynamicResource Log.Error}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsRoot}" Value="True">
                                     <Setter TargetName="DeviceIcon" Property="Symbol" Value="FolderOpen24" />

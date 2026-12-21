@@ -12,6 +12,8 @@ FIRST START
 - If your antivirus blocks it, add an exclusion for this folder.
 - Choose the folder that holds the machines' logs, one sub-folder per machine
   (e.g. D:\Logs\PC-10.0.0.5), in Settings (gear icon) -> Devices folder.
+- A dot on each PC's icon shows whether it answers ping: green yes, red no.
+  The dot at the top right lights up when the log is receiving lines.
   You can also open any log file with Open (Ctrl+O) or by dropping it on the window.
 
 SHORTCUT

@@ -12,6 +12,8 @@ PRIMO AVVIO
 - Se l'antivirus lo blocca, aggiungi un'esclusione per questa cartella.
 - Al primo avvio scegli la cartella che contiene i log dei PC, una sottocartella per PC
   (es. D:\Logs\PC-10.0.0.5), in Impostazioni (icona ingranaggio) -> Devices folder.
+- Sull'icona di ogni PC un pallino dice se risponde al ping: verde si', rosso no.
+  Il pallino in alto a destra invece si accende quando il log riceve righe.
 
 COLLEGAMENTO
 Tasto destro su CuteTail.exe -> "Mostra altre opzioni" -> "Invia a" -> "Desktop (crea collegamento)",

@@ -43,6 +43,7 @@ public sealed partial class DeviceViewModel : ObservableObject
         }
         else if (DeviceFolders.AddressOf(name) is { } address)
         {
+            Address = address;
             Title = address;
             Subtitle = DeviceFolders.PrefixOf(name) is { Length: > 0 } prefix ? prefix : "Device";
         }
@@ -55,7 +56,37 @@ public sealed partial class DeviceViewModel : ObservableObject
 
     public string FolderPath { get; }
     public bool IsRoot { get; }
+
+    /// <summary>The device's IPv4 address, from the folder name; null for folders not named after one.</summary>
+    public string? Address { get; }
+
     public string Title { get; }
+
+    private readonly Reachability _reachability = new();
+
+    /// <summary>The ping indicator is shown: pinging is on and the folder is named after an address.</summary>
+    [ObservableProperty] private bool _pingShown;
+
+    /// <summary>Answers ping: true, false, or null while not known yet.</summary>
+    [ObservableProperty] private bool? _isReachable;
+
+    [ObservableProperty] private string _reachText = "";
+
+    internal void ReportPing(long? roundTripMs)
+    {
+        _reachability.Report(roundTripMs, DateTime.Now);
+        IsReachable = _reachability.IsReachable;
+        ReachText = _reachability.Describe();
+    }
+
+    internal void SetPingShown(bool shown)
+    {
+        PingShown = shown && Address != null;
+        if (!PingShown)
+            _reachability.Reset();
+        IsReachable = _reachability.IsReachable;
+        ReachText = _reachability.Describe();
+    }
     public string Subtitle { get; }
     public ObservableCollection<LogFileViewModel> Files { get; } = [];
 
@@ -158,6 +189,77 @@ public sealed partial class BrowserViewModel : ObservableObject
             d.Title.Contains(Search, StringComparison.OrdinalIgnoreCase) || d.FolderPath.Contains(Search, StringComparison.OrdinalIgnoreCase));
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _timer.Tick += async (_, _) => await RefreshAsync();
+        _pingTimer = new DispatcherTimer { Interval = PingInterval };
+        _pingTimer.Tick += async (_, _) => await PingAllAsync();
+    }
+
+    // ---------------------------------------------------------------- ping
+
+    private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(5);
+    private const int PingTimeoutMs = 1000;
+    private readonly DispatcherTimer _pingTimer;
+    private bool _pinging;
+
+    /// <summary>Ping the devices every few seconds and show whether each one answers.</summary>
+    [ObservableProperty] private bool _pingEnabled = true;
+
+    partial void OnPingEnabledChanged(bool value)
+    {
+        foreach (var device in Devices)
+            device.SetPingShown(value);
+        UpdateStatus();
+        if (value)
+            _ = PingAllAsync();
+    }
+
+    /// <summary>Pings every device named after an address, all at once, and records the answers.</summary>
+    private async Task PingAllAsync()
+    {
+        if (_pinging || !PingEnabled)
+            return;
+        _pinging = true;
+        try
+        {
+            var targets = Devices.Where(d => d.PingShown).ToList();
+            if (targets.Count == 0)
+                return;
+            var answers = await Task.WhenAll(targets.Select(d => PingOnceAsync(d.Address!)));
+            if (!PingEnabled)
+                return;
+            for (int i = 0; i < targets.Count; i++)
+                targets[i].ReportPing(answers[i]);
+            UpdateStatus();
+        }
+        finally
+        {
+            _pinging = false;
+        }
+    }
+
+    /// <summary>Round-trip time in milliseconds, or null when there is no answer.</summary>
+    private static async Task<long?> PingOnceAsync(string address)
+    {
+        try
+        {
+            using var ping = new System.Net.NetworkInformation.Ping();
+            var reply = await ping.SendPingAsync(address, PingTimeoutMs);
+            return reply.Status == System.Net.NetworkInformation.IPStatus.Success ? reply.RoundtripTime : null;
+        }
+        catch (Exception ex) when (ex is System.Net.NetworkInformation.PingException or InvalidOperationException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private void UpdateStatus()
+    {
+        if (RootMissing)
+            return;
+        int live = Devices.Count(d => d.IsLive);
+        string text = $"{Devices.Count} folders · {live} live";
+        if (PingEnabled && Devices.Any(d => d.PingShown))
+            text += $" · {Devices.Count(d => d.IsReachable == true)} online";
+        Status = text;
     }
 
     public ObservableCollection<DeviceViewModel> Devices { get; } = [];
@@ -207,6 +309,7 @@ public sealed partial class BrowserViewModel : ObservableObject
     {
         _ = RefreshAsync();
         _timer.Start();
+        _pingTimer.Start();
     }
 
     internal void Open(string path, bool series) => _open(path, series);
@@ -245,9 +348,11 @@ public sealed partial class BrowserViewModel : ObservableObject
                 Devices.Clear();
                 return;
             }
-            Apply(scans);
-            int live = Devices.Count(d => d.IsLive);
-            Status = $"{Devices.Count} folders · {live} live";
+            bool added = Apply(scans);
+            UpdateStatus();
+            // A new device card: ping it now rather than at the next round.
+            if (added)
+                _ = PingAllAsync();
         }
         finally
         {
@@ -255,8 +360,10 @@ public sealed partial class BrowserViewModel : ObservableObject
         }
     }
 
-    private void Apply(List<FolderScan> scans)
+    /// <summary>Brings the cards in line with a scan; returns true when a card was added.</summary>
+    private bool Apply(List<FolderScan> scans)
     {
+        bool added = false;
         var byPath = Devices.ToDictionary(d => d.FolderPath, StringComparer.OrdinalIgnoreCase);
         var wanted = new HashSet<string>(scans.Select(s => s.Folder), StringComparer.OrdinalIgnoreCase);
 
@@ -272,13 +379,16 @@ public sealed partial class BrowserViewModel : ObservableObject
             if (!byPath.TryGetValue(scan.Folder, out var device))
             {
                 device = new DeviceViewModel(scan.Folder, scan.IsRoot, this) { ScanOrder = index };
+                device.SetPingShown(PingEnabled);
                 Devices.Add(device);
+                added = true;
             }
             device.ScanOrder = index;
             device.Update(scan);
             index++;
         }
         UpdateOpenState();
+        return added;
     }
 
     /// <summary>Marks the devices that have a log open in a tab, and re-sorts.</summary>

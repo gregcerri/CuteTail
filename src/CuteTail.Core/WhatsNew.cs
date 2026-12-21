@@ -15,6 +15,11 @@ public static class WhatsNew
     /// <summary>Newest first.</summary>
     public static IReadOnlyList<WhatsNewEntry> Entries { get; } =
     [
+        new(new Version(1, 2, 4),
+        [
+            "Each device card shows whether the PC answers ping: a green or red dot on its icon. Hover it for the reply time.",
+            "Turn it off in Settings → Ping the devices, if your network blocks ping.",
+        ]),
         new(new Version(1, 2, 3),
         [
             "Releases are now built by GitHub from the public source code, and each download can be verified. See the project page.",

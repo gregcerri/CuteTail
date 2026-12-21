@@ -88,6 +88,44 @@ public class FeatureTests
         Assert.False(TimeText.TryParseAgo("-5x", out _));
     }
 
+    // ---------------------------------------------------------------- ping
+
+    [Fact]
+    public void ReachabilityNeedsOneAnswerToBeOnlineAndTwoMissesToBeOffline()
+    {
+        var r = new Reachability();
+        var t = new DateTime(2026, 12, 21, 10, 0, 0);
+        Assert.Null(r.IsReachable);
+        Assert.Contains("Checking", r.Describe());
+
+        Assert.True(r.Report(3, t));
+        Assert.True(r.IsReachable);
+        Assert.Equal("Answers ping (3 ms)", r.Describe());
+
+        // One lost packet does not count; the second in a row does.
+        Assert.False(r.Report(null, t.AddSeconds(5)));
+        Assert.True(r.IsReachable);
+        Assert.True(r.Report(null, t.AddSeconds(10)));
+        Assert.False(r.IsReachable);
+        Assert.Equal("Does not answer ping (last answer at 10:00:00)", r.Describe());
+
+        // Back at the first answer.
+        Assert.True(r.Report(0, t.AddSeconds(15)));
+        Assert.Equal("Answers ping (<1 ms)", r.Describe());
+    }
+
+    [Fact]
+    public void ReachabilityOfADeviceThatNeverAnsweredIsKnownAtOnce()
+    {
+        var r = new Reachability();
+        r.Report(null, DateTime.Now);
+        Assert.False(r.IsReachable);
+        Assert.Equal("Does not answer ping", r.Describe());
+
+        r.Reset();
+        Assert.Null(r.IsReachable);
+    }
+
     // ---------------------------------------------------------------- what's new
 
     [Fact]

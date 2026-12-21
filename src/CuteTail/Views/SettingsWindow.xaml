@@ -110,6 +110,15 @@
                         <ui:Button Content="Browse…" Margin="8,0,0,0" Click="OnBrowse" />
                     </StackPanel>
                 </ui:CardControl>
+                <ui:CardControl Icon="{ui:SymbolIcon PlugConnected24}">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Text="Ping the devices" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="A dot on each device card shows whether it answers ping (every 5 seconds). Turn it off if your network blocks ping." Style="{StaticResource SettingHint}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch x:Name="PingSwitch" />
+                </ui:CardControl>
                 <ui:CardControl Icon="{ui:SymbolIcon DocumentArrowDown20}">
                     <ui:CardControl.Header>
                         <StackPanel>

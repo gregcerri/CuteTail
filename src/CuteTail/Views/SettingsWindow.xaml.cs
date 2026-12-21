@@ -26,6 +26,7 @@ public partial class SettingsWindow : FluentWindow
         MaxLinesBox.Value = settings.MaxLines;
         PollBox.Value = settings.PollIntervalMs;
         RestoreSwitch.IsChecked = settings.RestoreSession;
+        PingSwitch.IsChecked = settings.PingDevices;
         SettingsPathRun.Text = SettingsStore.DefaultPath;
         SshSwitch.IsChecked = settings.SshEnabled;
         SshUserBox.Text = settings.SshUser;
@@ -109,6 +110,7 @@ public partial class SettingsWindow : FluentWindow
         _settings.MaxLines = (int)Math.Clamp(MaxLinesBox.Value ?? 2_000_000, 10_000, 20_000_000);
         _settings.PollIntervalMs = (int)Math.Clamp(PollBox.Value ?? 250, 50, 5000);
         _settings.RestoreSession = RestoreSwitch.IsChecked == true;
+        _settings.PingDevices = PingSwitch.IsChecked == true;
         _settings.CheckForUpdates = UpdatesSwitch.IsChecked == true;
         _settings.SshEnabled = SshSwitch.IsChecked == true;
         _settings.SshUser = SshUserBox.Text.Trim();
